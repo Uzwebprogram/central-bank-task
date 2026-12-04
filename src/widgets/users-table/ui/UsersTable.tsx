@@ -12,7 +12,10 @@ import { paths } from '@/shared/config';
 import { formatRelative } from '@/shared/lib';
 import { Card, Pill, StateBlock } from '@/shared/ui';
 
-const SORTABLE: Partial<Record<string, UserSortField>> = { user: 'name', lastLoginAt: 'lastLoginAt' };
+const SORTABLE: Partial<Record<string, UserSortField>> = {
+  user: 'name',
+  lastLoginAt: 'lastLoginAt',
+};
 
 export function UsersTable({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
@@ -40,7 +43,16 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
               {user.firstName} {user.lastName}
               {user.id === me?.id && <Pill tone="inf">{t('common.you')}</Pill>}
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--fg3)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email}</div>
+            <div
+              style={{
+                fontSize: 12.5,
+                color: 'var(--fg3)',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {user.email}
+            </div>
           </div>
         </div>
       ),
@@ -68,7 +80,11 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
       sorter: true,
       sortOrder: sortOrder('lastLoginAt'),
       responsive: ['lg'],
-      render: (_, user) => <span style={{ fontSize: 12.5, color: 'var(--fg2)' }}>{formatRelative(user.lastLoginAt)}</span>,
+      render: (_, user) => (
+        <span style={{ fontSize: 12.5, color: 'var(--fg2)' }}>
+          {formatRelative(user.lastLoginAt)}
+        </span>
+      ),
     },
     {
       key: 'actions',
@@ -130,7 +146,11 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
       <StateBlock
         tone="muted"
         icon={Search}
-        title={filters.search.trim() ? t('users.notFoundSearch', { query: filters.search.trim() }) : t('users.notFoundFilters')}
+        title={
+          filters.search.trim()
+            ? t('users.notFoundSearch', { query: filters.search.trim() })
+            : t('users.notFoundFilters')
+        }
         action={<Button onClick={reset}>{t('users.clearFilters')}</Button>}
       />
     );

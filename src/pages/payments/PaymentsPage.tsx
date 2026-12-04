@@ -32,38 +32,110 @@ export function PaymentsPage() {
     from: range?.[0],
     to: range?.[1],
   };
-  const list = usePayments({ page, limit: PAGE_SIZE, status: status === 'all' ? undefined : status, ...filters });
+  const list = usePayments({
+    page,
+    limit: PAGE_SIZE,
+    status: status === 'all' ? undefined : status,
+    ...filters,
+  });
   const summary = usePaymentSummary(filters);
   const s = summary.data;
 
   const reset = () => setPage(1);
 
   const columns: TableProps<Payment>['columns'] = [
-    { key: 'reference', title: t('payments.colRef'), dataIndex: 'reference', render: (v: string) => <span className="mono">{v}</span> },
-    { key: 'payer', title: t('payments.colPayer'), dataIndex: 'payerName', render: (v: string) => <b style={{ fontWeight: 600 }}>{v}</b> },
+    {
+      key: 'reference',
+      title: t('payments.colRef'),
+      dataIndex: 'reference',
+      render: (v: string) => <span className="mono">{v}</span>,
+    },
+    {
+      key: 'payer',
+      title: t('payments.colPayer'),
+      dataIndex: 'payerName',
+      render: (v: string) => <b style={{ fontWeight: 600 }}>{v}</b>,
+    },
     {
       key: 'amount',
       title: t('payments.colAmount'),
       dataIndex: 'amount',
       align: 'right',
-      render: (v: number) => <span className="num" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{formatMoney(v)}</span>,
+      render: (v: number) => (
+        <span className="num" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+          {formatMoney(v)}
+        </span>
+      ),
     },
-    { key: 'method', title: t('payments.colMethod'), dataIndex: 'method', responsive: ['md'], render: (v: PaymentMethod) => <span style={{ color: 'var(--fg2)' }}>{t(`payments.methods.${v}`)}</span> },
-    { key: 'status', title: t('payments.colStatus'), dataIndex: 'status', render: (v: PaymentStatus) => <PaymentStatusPill status={v} /> },
-    { key: 'date', title: t('payments.colDate'), dataIndex: 'createdAt', responsive: ['sm'], render: (v: string) => <span style={{ fontSize: 12.5, color: 'var(--fg2)' }}>{formatDate(v)}</span> },
+    {
+      key: 'method',
+      title: t('payments.colMethod'),
+      dataIndex: 'method',
+      responsive: ['md'],
+      render: (v: PaymentMethod) => (
+        <span style={{ color: 'var(--fg2)' }}>{t(`payments.methods.${v}`)}</span>
+      ),
+    },
+    {
+      key: 'status',
+      title: t('payments.colStatus'),
+      dataIndex: 'status',
+      render: (v: PaymentStatus) => <PaymentStatusPill status={v} />,
+    },
+    {
+      key: 'date',
+      title: t('payments.colDate'),
+      dataIndex: 'createdAt',
+      responsive: ['sm'],
+      render: (v: string) => (
+        <span style={{ fontSize: 12.5, color: 'var(--fg2)' }}>{formatDate(v)}</span>
+      ),
+    },
   ];
 
   const bucketHint = (key: PaymentStatus) =>
-    s ? t('payments.shareHint', { percent: percent(s.byStatus[key].count, s.total.count), amount: formatMillions(s.byStatus[key].amount) }) : '';
+    s
+      ? t('payments.shareHint', {
+          percent: percent(s.byStatus[key].count, s.total.count),
+          amount: formatMillions(s.byStatus[key].amount),
+        })
+      : '';
 
   return (
     <>
       <PageHeader title={t('payments.title')} subtitle={t('payments.subtitle')} />
       <div className={styles.kpis}>
-        <KpiCard label={t('payments.total')} value={s ? formatMillions(s.total.amount) : '—'} hint={s ? t('payments.totalHint', { count: s.total.count }) : ''} icon={Coins} loading={summary.isLoading} />
-        <KpiCard label={t('payments.success')} value={s?.byStatus.SUCCESS.count ?? 0} hint={bucketHint('SUCCESS')} icon={CheckCircle2} tone="ok" loading={summary.isLoading} />
-        <KpiCard label={t('payments.pending')} value={s?.byStatus.PENDING.count ?? 0} hint={bucketHint('PENDING')} icon={Clock3} tone="wt" loading={summary.isLoading} />
-        <KpiCard label={t('payments.cancelled')} value={s?.byStatus.CANCELLED.count ?? 0} hint={bucketHint('CANCELLED')} icon={XCircle} tone="no" loading={summary.isLoading} />
+        <KpiCard
+          label={t('payments.total')}
+          value={s ? formatMillions(s.total.amount) : '—'}
+          hint={s ? t('payments.totalHint', { count: s.total.count }) : ''}
+          icon={Coins}
+          loading={summary.isLoading}
+        />
+        <KpiCard
+          label={t('payments.success')}
+          value={s?.byStatus.SUCCESS.count ?? 0}
+          hint={bucketHint('SUCCESS')}
+          icon={CheckCircle2}
+          tone="ok"
+          loading={summary.isLoading}
+        />
+        <KpiCard
+          label={t('payments.pending')}
+          value={s?.byStatus.PENDING.count ?? 0}
+          hint={bucketHint('PENDING')}
+          icon={Clock3}
+          tone="wt"
+          loading={summary.isLoading}
+        />
+        <KpiCard
+          label={t('payments.cancelled')}
+          value={s?.byStatus.CANCELLED.count ?? 0}
+          hint={bucketHint('CANCELLED')}
+          icon={XCircle}
+          tone="no"
+          loading={summary.isLoading}
+        />
       </div>
       <Card flush>
         <div className={styles.bar}>
@@ -89,14 +161,21 @@ export function PaymentsPage() {
               setMethod(v === 'all' ? undefined : v);
               reset();
             }}
-            options={[{ value: 'all', label: t('payments.allMethods') }, ...PAYMENT_METHODS.map((m) => ({ value: m, label: t(`payments.methods.${m}`) }))]}
+            options={[
+              { value: 'all', label: t('payments.allMethods') },
+              ...PAYMENT_METHODS.map((m) => ({ value: m, label: t(`payments.methods.${m}`) })),
+            ]}
             aria-label={t('payments.colMethod')}
           />
           <DatePicker.RangePicker
             size="large"
             format="DD.MM.YYYY"
             onChange={(dates) => {
-              setRange(dates?.[0] && dates[1] ? [dates[0].format('YYYY-MM-DD'), dates[1].format('YYYY-MM-DD')] : null);
+              setRange(
+                dates?.[0] && dates[1]
+                  ? [dates[0].format('YYYY-MM-DD'), dates[1].format('YYYY-MM-DD')]
+                  : null,
+              );
               reset();
             }}
           />

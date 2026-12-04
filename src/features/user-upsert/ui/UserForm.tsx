@@ -89,7 +89,11 @@ export function UserForm({ user, isSelf = false, onDone, onCancel, renderActions
         : await create.mutateAsync({ ...base, password: values.password, roleIds: values.roleIds });
       savedRef.current = true;
       setSaved(true);
-      message.success(isEdit ? t('userForm.updated') : t('userForm.created', { name: `${base.firstName} ${base.lastName}` }));
+      message.success(
+        isEdit
+          ? t('userForm.updated')
+          : t('userForm.created', { name: `${base.firstName} ${base.lastName}` }),
+      );
       onDone(result.data);
     } catch (error) {
       if (isApiError(error) && error.details.length) {
@@ -105,7 +109,7 @@ export function UserForm({ user, isSelf = false, onDone, onCancel, renderActions
     renderActions(
       <>
         {dirty && !saved && <Pill tone="wt">{t('userForm.unsaved')}</Pill>}
-        <Button size="large" onClick={onCancel}>
+        <Button size="large" onClick={onCancel} disabled={pending}>
           {t('common.cancel')}
         </Button>
         <Button size="large" type="primary" loading={pending} onClick={() => form.submit()}>
@@ -142,10 +146,18 @@ export function UserForm({ user, isSelf = false, onDone, onCancel, renderActions
         <span className={styles.sectionTitle}>{t('userForm.personal')}</span>
         <span className={styles.sectionHint}>{t('userForm.personalHint')}</span>
         <div className={styles.two}>
-          <Form.Item name="firstName" label={t('userForm.firstName')} rules={nameRules('firstNameRequired')}>
+          <Form.Item
+            name="firstName"
+            label={t('userForm.firstName')}
+            rules={nameRules('firstNameRequired')}
+          >
             <Input placeholder={t('userForm.firstNamePh')} autoComplete="given-name" />
           </Form.Item>
-          <Form.Item name="lastName" label={t('userForm.lastName')} rules={nameRules('lastNameRequired')}>
+          <Form.Item
+            name="lastName"
+            label={t('userForm.lastName')}
+            rules={nameRules('lastNameRequired')}
+          >
             <Input placeholder={t('userForm.lastNamePh')} autoComplete="family-name" />
           </Form.Item>
         </div>
@@ -205,7 +217,9 @@ export function UserForm({ user, isSelf = false, onDone, onCancel, renderActions
         ) : (
           <Form.Item
             name="roleIds"
-            rules={isSelf ? [] : [{ type: 'array', min: 1, message: t('validation.rolesRequired') }]}
+            rules={
+              isSelf ? [] : [{ type: 'array', min: 1, message: t('validation.rolesRequired') }]
+            }
             style={{ marginBottom: 0 }}
           >
             <RolePicker roles={roles.data ?? []} disabled={isSelf} />

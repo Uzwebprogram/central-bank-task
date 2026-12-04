@@ -29,6 +29,7 @@ export const en: Messages = {
     demoBanner: 'Demo mode: data comes from an in-browser mock API, no server is connected.',
   },
   nav: {
+    loggingOut: 'Signing out…',
     menu: 'Menu',
     home: 'Home',
     users: 'Users',

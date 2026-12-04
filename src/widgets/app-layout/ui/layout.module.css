@@ -1,7 +1,11 @@
 .shell {
   display: flex;
   min-height: 100vh;
-  background: linear-gradient(170deg, var(--side-from, var(--p)) 0%, var(--side-to, var(--pd)) 100%);
+  background: linear-gradient(
+    170deg,
+    var(--side-from, var(--p)) 0%,
+    var(--side-to, var(--pd)) 100%
+  );
 }
 
 /* ---------- sidebar ---------- */
@@ -331,7 +335,11 @@
 /* drawer reuses sidebar styles on a gradient */
 .drawerBody {
   height: 100%;
-  background: linear-gradient(170deg, var(--side-from, var(--p)) 0%, var(--side-to, var(--pd)) 100%);
+  background: linear-gradient(
+    170deg,
+    var(--side-from, var(--p)) 0%,
+    var(--side-to, var(--pd)) 100%
+  );
 }
 
 .drawerBody .sidebar {
@@ -480,7 +488,11 @@
   gap: 4px;
   padding: 8px;
   border-radius: 24px;
-  background: linear-gradient(170deg, var(--side-from, var(--p)) 0%, var(--side-to, var(--pd)) 100%);
+  background: linear-gradient(
+    170deg,
+    var(--side-from, var(--p)) 0%,
+    var(--side-to, var(--pd)) 100%
+  );
   box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.55);
   overflow-x: auto;
   scrollbar-width: none;

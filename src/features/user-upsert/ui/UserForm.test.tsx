@@ -47,7 +47,9 @@ describe('UserForm', () => {
     await user.type(screen.getByLabelText('Ism'), 'Ali2');
     await user.type(screen.getByLabelText('Parol'), 'password');
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));
-    expect(await screen.findByText("Faqat harflar, apostrof va defis bo'lishi mumkin")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Faqat harflar, apostrof va defis bo'lishi mumkin"),
+    ).toBeInTheDocument();
     expect(screen.getAllByText(/Parol kamida 8 belgi/).length).toBeGreaterThan(0);
   });
 
@@ -66,7 +68,9 @@ describe('UserForm', () => {
     await user.click(await screen.findByRole('button', { name: /To'lovlar/ }));
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));
     await waitFor(() =>
-      expect(screen.getAllByText('Bunday email bilan foydalanuvchi allaqachon mavjud').length).toBeGreaterThan(0),
+      expect(
+        screen.getAllByText('Bunday email bilan foydalanuvchi allaqachon mavjud').length,
+      ).toBeGreaterThan(0),
     );
     expect(onDone).not.toHaveBeenCalled();
   });
@@ -79,7 +83,11 @@ describe('UserForm', () => {
     await user.type(screen.getByLabelText('Parol'), 'Strong!Pass1');
     await user.click(await screen.findByRole('button', { name: /Hisobotlar/ }));
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));
-    await waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ email: 'abdulaziz.r@bank.uz' })));
+    await waitFor(() =>
+      expect(onDone).toHaveBeenCalledWith(
+        expect.objectContaining({ email: 'abdulaziz.r@bank.uz' }),
+      ),
+    );
   });
 
   it('leaves the page after saving without the unsaved-changes prompt', async () => {

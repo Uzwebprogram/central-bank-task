@@ -36,7 +36,11 @@ export function MenuOrderSettings() {
   };
 
   const dropOn = (targetKey: string) => {
-    if (dragging) move(visible.findIndex((i) => i.key === dragging), visible.findIndex((i) => i.key === targetKey));
+    if (dragging)
+      move(
+        visible.findIndex((i) => i.key === dragging),
+        visible.findIndex((i) => i.key === targetKey),
+      );
     setDragging(null);
     setOver(null);
   };

@@ -27,6 +27,7 @@ export const uz = {
     demoBanner: "Demo rejim: ma'lumotlar brauzerdagi mock API'dan keladi, server ulanmagan.",
   },
   nav: {
+    loggingOut: 'Tizimdan chiqilmoqda…',
     menu: 'Menyu',
     home: 'Bosh sahifa',
     users: 'Foydalanuvchilar',

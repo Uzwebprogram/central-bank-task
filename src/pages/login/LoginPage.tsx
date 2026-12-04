@@ -1,6 +1,7 @@
 import { Alert, Form } from 'antd';
 import { ClipboardCheck, Cookie, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { SplashScreen } from '@/widgets/splash-screen';
 import { DEMO_PASSWORD, DemoAccounts, LoginForm } from '@/features/auth';
@@ -20,6 +21,7 @@ export function LoginPage() {
   const location = useLocation();
   const { status } = useSession();
   const [form] = Form.useForm<Credentials>();
+  const [signingIn, setSigningIn] = useState(false);
   const state = (location.state ?? {}) as LocationState;
   const params = new URLSearchParams(location.search);
   const returnTo = state.from ? `${state.from.pathname}${state.from.search ?? ''}` : paths.home;
@@ -70,7 +72,7 @@ export function LoginPage() {
         {env.showDemoAccounts ? (
           <div className={styles.demo}>
             <span className={styles.demoTitle}>{t('auth.demoTitle')}</span>
-            <DemoAccounts onPick={pickDemo} />
+            <DemoAccounts onPick={pickDemo} disabled={signingIn} />
             <span className={styles.demoNote}>
               {t('auth.demoNote')} · {t('auth.blockedHint')}
             </span>
@@ -102,16 +104,32 @@ export function LoginPage() {
           <LoginForm
             form={form}
             returnTo={returnTo}
+            onPendingChange={setSigningIn}
             notice={
               <>
                 {(state.loggedOut || params.has('logged_out')) && (
-                  <Alert type="success" showIcon message={t('auth.loggedOut')} style={{ marginBottom: 20 }} />
+                  <Alert
+                    type="success"
+                    showIcon
+                    message={t('auth.loggedOut')}
+                    style={{ marginBottom: 20 }}
+                  />
                 )}
                 {error === 'session_expired' && (
-                  <Alert type="warning" showIcon message={t('auth.sessionExpired')} style={{ marginBottom: 20 }} />
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message={t('auth.sessionExpired')}
+                    style={{ marginBottom: 20 }}
+                  />
                 )}
                 {error && error !== 'session_expired' && (
-                  <Alert type="error" showIcon message={loginErrorText(error)} style={{ marginBottom: 20 }} />
+                  <Alert
+                    type="error"
+                    showIcon
+                    message={loginErrorText(error)}
+                    style={{ marginBottom: 20 }}
+                  />
                 )}
               </>
             }

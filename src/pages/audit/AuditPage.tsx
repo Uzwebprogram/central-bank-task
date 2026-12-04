@@ -1,5 +1,16 @@
 import { Empty, Pagination, Skeleton } from 'antd';
-import { Ban, CheckCircle2, KeyRound, LogIn, LogOut, Pencil, Plus, ShieldOff, Trash2, type LucideIcon } from 'lucide-react';
+import {
+  Ban,
+  CheckCircle2,
+  KeyRound,
+  LogIn,
+  LogOut,
+  Pencil,
+  Plus,
+  ShieldOff,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuditLog, type AuditAction } from '@/entities/audit';
@@ -40,27 +51,60 @@ export function AuditPage() {
           items.map((entry) => {
             const [bg, fg, Icon] = KIND[entry.action] ?? KIND['user.update'];
             return (
-              <div key={entry.id} style={{ display: 'flex', gap: 14, padding: '14px 22px', borderBottom: '1px solid var(--line)', alignItems: 'flex-start' }}>
-                <span style={{ width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: bg, color: fg, flex: 'none' }} aria-hidden>
+              <div
+                key={entry.id}
+                style={{
+                  display: 'flex',
+                  gap: 14,
+                  padding: '14px 22px',
+                  borderBottom: '1px solid var(--line)',
+                  alignItems: 'flex-start',
+                }}
+              >
+                <span
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: bg,
+                    color: fg,
+                    flex: 'none',
+                  }}
+                  aria-hidden
+                >
                   <Icon size={17} />
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ lineHeight: 1.5 }}>
-                    <b>{entry.actor?.name ?? t('audit.system')}</b> <span style={{ color: 'var(--fg2)' }}>{t(`audit.actions.${entry.action}`)}</span>{' '}
+                    <b>{entry.actor?.name ?? t('audit.system')}</b>{' '}
+                    <span style={{ color: 'var(--fg2)' }}>
+                      {t(`audit.actions.${entry.action}`)}
+                    </span>{' '}
                     {entry.target && <b>{entry.target}</b>}
                   </div>
                   <div className="mono" style={{ color: 'var(--fg3)', marginTop: 3 }}>
                     {entry.action.toUpperCase().replace('.', '_')}
                   </div>
                 </div>
-                <span style={{ fontSize: 12.5, color: 'var(--fg2)', whiteSpace: 'nowrap' }}>{formatDateTime(entry.createdAt)}</span>
+                <span style={{ fontSize: 12.5, color: 'var(--fg2)', whiteSpace: 'nowrap' }}>
+                  {formatDateTime(entry.createdAt)}
+                </span>
               </div>
             );
           })
         )}
         {query.data && query.data.meta.total > PAGE_SIZE && (
           <div style={{ padding: '14px 22px', display: 'flex', justifyContent: 'flex-end' }}>
-            <Pagination current={page} pageSize={PAGE_SIZE} total={query.data.meta.total} onChange={setPage} showSizeChanger={false} />
+            <Pagination
+              current={page}
+              pageSize={PAGE_SIZE}
+              total={query.data.meta.total}
+              onChange={setPage}
+              showSizeChanger={false}
+            />
           </div>
         )}
       </Card>

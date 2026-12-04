@@ -1,4 +1,12 @@
-import { ClipboardList, CreditCard, LayoutDashboard, LineChart, Settings, Users, type LucideIcon } from 'lucide-react';
+import {
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
+  LineChart,
+  Settings,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { paths } from '@/shared/config';
 import type { RoleCode } from '@/shared/contracts';
 

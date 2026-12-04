@@ -25,7 +25,11 @@ export function PasswordStrength({ password }: { password: string }) {
       <div className={styles.rules}>
         {(Object.keys(checks) as (keyof PasswordCheck)[]).map((rule) => (
           <span key={rule} className={`${styles.rule} ${checks[rule] ? styles.rulePassed : ''}`}>
-            {checks[rule] ? <Check size={14} strokeWidth={2.6} aria-hidden /> : <X size={14} strokeWidth={2.6} aria-hidden />}
+            {checks[rule] ? (
+              <Check size={14} strokeWidth={2.6} aria-hidden />
+            ) : (
+              <X size={14} strokeWidth={2.6} aria-hidden />
+            )}
             {t(`userForm.rules.${rule}`)}
           </span>
         ))}

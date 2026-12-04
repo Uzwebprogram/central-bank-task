@@ -22,7 +22,15 @@ export function LanguageMenu({ variant = 'default' }: { variant?: 'default' | 'l
         shape="round"
         icon={<Languages size={16} aria-hidden />}
         aria-label={t('nav.language')}
-        style={variant === 'light' ? { background: 'rgba(255,255,255,.12)', color: '#fff', borderColor: 'rgba(255,255,255,.25)' } : undefined}
+        style={
+          variant === 'light'
+            ? {
+                background: 'rgba(255,255,255,.12)',
+                color: '#fff',
+                borderColor: 'rgba(255,255,255,.25)',
+              }
+            : undefined
+        }
       >
         {current.short}
       </Button>

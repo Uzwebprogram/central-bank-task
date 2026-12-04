@@ -6,3 +6,4 @@ export { PageHeader } from './PageHeader';
 export { Pill, type PillTone } from './Pill';
 export { StateBlock } from './StateBlock';
 export { ErrorScreen } from './ErrorScreen';
+export { BusyOverlay } from './BusyOverlay';

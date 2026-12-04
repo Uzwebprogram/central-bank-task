@@ -18,7 +18,11 @@ export function ForbiddenPage() {
       title={t('errors.forbiddenTitle')}
       text={
         required?.length ? (
-          <Trans i18nKey="errors.forbiddenText" values={{ roles: required.join(' / ') }} components={{ b: <b /> }} />
+          <Trans
+            i18nKey="errors.forbiddenText"
+            values={{ roles: required.join(' / ') }}
+            components={{ b: <b /> }}
+          />
         ) : (
           t('errors.forbiddenGeneric')
         )

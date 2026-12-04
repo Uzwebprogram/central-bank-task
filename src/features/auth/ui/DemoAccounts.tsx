@@ -10,7 +10,13 @@ const ACCOUNTS = [
 ];
 
 /** Test accounts for reviewers: a click fills the login form. */
-export function DemoAccounts({ onPick, disabled }: { onPick: (email: string) => void; disabled?: boolean }) {
+export function DemoAccounts({
+  onPick,
+  disabled,
+}: {
+  onPick: (email: string) => void;
+  disabled?: boolean;
+}) {
   return (
     <div className={styles.grid}>
       {ACCOUNTS.map((account) => (

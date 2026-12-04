@@ -9,8 +9,26 @@ import { Card, Pill } from '@/shared/ui';
 
 function describeAgent(ua: string | null): { label: string | null; mobile: boolean } {
   if (!ua) return { label: null, mobile: false };
-  const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
-  const os = /Windows/.test(ua) ? 'Windows' : /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /Firefox\//.test(ua)
+      ? 'Firefox'
+      : /Chrome\//.test(ua)
+        ? 'Chrome'
+        : /Safari\//.test(ua)
+          ? 'Safari'
+          : 'Browser';
+  const os = /Windows/.test(ua)
+    ? 'Windows'
+    : /iPhone|iPad/.test(ua)
+      ? 'iOS'
+      : /Android/.test(ua)
+        ? 'Android'
+        : /Mac OS X/.test(ua)
+          ? 'macOS'
+          : /Linux/.test(ua)
+            ? 'Linux'
+            : '';
   return { label: os ? `${browser} · ${os}` : browser, mobile: /Mobile|iPhone|Android/.test(ua) };
 }
 
@@ -31,9 +49,23 @@ export function ActiveSessions() {
 
   return (
     <Card style={{ padding: '22px 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 8,
+        }}
+      >
         <span style={{ fontSize: 16, fontWeight: 600 }}>{t('settings.sessions')}</span>
-        <Button type="link" danger disabled={!others} loading={revoke.isPending} onClick={() => revoke.mutate()} style={{ padding: 0 }}>
+        <Button
+          type="link"
+          danger
+          disabled={!others || revoke.isPending}
+          loading={revoke.isPending}
+          onClick={() => revoke.mutate()}
+          style={{ padding: 0 }}
+        >
           {t('settings.endOthers')}
         </Button>
       </div>
@@ -44,17 +76,43 @@ export function ActiveSessions() {
           const { label, mobile } = describeAgent(session.userAgent);
           const Icon = mobile ? Smartphone : Laptop;
           return (
-            <div key={session.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderTop: '1px solid var(--line)' }}>
-              <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--p50)', color: 'var(--pt)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }} aria-hidden>
+            <div
+              key={session.id}
+              style={{
+                display: 'flex',
+                gap: 12,
+                alignItems: 'center',
+                padding: '10px 0',
+                borderTop: '1px solid var(--line)',
+              }}
+            >
+              <span
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 10,
+                  background: 'var(--p50)',
+                  color: 'var(--pt)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flex: 'none',
+                }}
+                aria-hidden
+              >
                 <Icon size={17} />
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 13.5 }}>{label ?? t('settings.unknownDevice')}</div>
+                <div style={{ fontWeight: 600, fontSize: 13.5 }}>
+                  {label ?? t('settings.unknownDevice')}
+                </div>
                 <div style={{ fontSize: 12.5, color: 'var(--fg2)' }}>
                   {[session.ip, formatRelative(session.lastSeenAt)].filter(Boolean).join(' · ')}
                 </div>
               </div>
-              <Pill tone={session.current ? 'ok' : 'inf'}>{session.current ? t('settings.currentSession') : t('settings.activeSession')}</Pill>
+              <Pill tone={session.current ? 'ok' : 'inf'}>
+                {session.current ? t('settings.currentSession') : t('settings.activeSession')}
+              </Pill>
             </div>
           );
         })

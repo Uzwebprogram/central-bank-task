@@ -25,7 +25,13 @@ export function UserFormPage() {
     <PageHeader
       back={{ label: t('nav.users'), onClick: goBack }}
       title={isEdit ? t('userForm.editTitle') : t('userForm.createTitle')}
-      subtitle={isEdit ? (query.data ? t('userForm.editSubtitle', { email: query.data.email }) : ' ') : t('userForm.createSubtitle')}
+      subtitle={
+        isEdit
+          ? query.data
+            ? t('userForm.editSubtitle', { email: query.data.email })
+            : ' '
+          : t('userForm.createSubtitle')
+      }
       actions={actions}
     />
   );
@@ -46,7 +52,12 @@ export function UserFormPage() {
       <>
         {header}
         <Card>
-          <StateBlock tone="muted" icon={UserX} title={t('userForm.notFound')} action={<Button onClick={goBack}>{t('nav.users')}</Button>} />
+          <StateBlock
+            tone="muted"
+            icon={UserX}
+            title={t('userForm.notFound')}
+            action={<Button onClick={goBack}>{t('nav.users')}</Button>}
+          />
         </Card>
       </>
     );

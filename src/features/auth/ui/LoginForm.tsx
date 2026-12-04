@@ -11,9 +11,11 @@ interface Props {
   returnTo: string;
   /** Shown above the fields, e.g. "you have signed out". */
   notice?: React.ReactNode;
+  /** Lets the page lock other controls (e.g. demo accounts) while signing in. */
+  onPendingChange?: (pending: boolean) => void;
 }
 
-export function LoginForm({ form, returnTo, notice }: Props) {
+export function LoginForm({ form, returnTo, notice, onPendingChange }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setSession = useSessionStore((s) => s.setSession);
@@ -21,10 +23,15 @@ export function LoginForm({ form, returnTo, notice }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (values: Credentials) => {
+    if (pending) return;
     setPending(true);
+    onPendingChange?.(true);
     setError(null);
     try {
-      const { data } = await sessionApi.login({ email: values.email.trim().toLowerCase(), password: values.password });
+      const { data } = await sessionApi.login({
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+      });
       setSession(data);
       navigate(returnTo, { replace: true });
     } catch (err) {
@@ -32,6 +39,7 @@ export function LoginForm({ form, returnTo, notice }: Props) {
       form.setFieldValue('password', '');
     } finally {
       setPending(false);
+      onPendingChange?.(false);
     }
   };
 
@@ -66,14 +74,26 @@ export function LoginForm({ form, returnTo, notice }: Props) {
           autoFocus
         />
       </Form.Item>
-      <Form.Item name="password" label={t('auth.password')} rules={[{ required: true, message: t('auth.passwordRequired') }]}>
+      <Form.Item
+        name="password"
+        label={t('auth.password')}
+        rules={[{ required: true, message: t('auth.passwordRequired') }]}
+      >
         <Input.Password
           prefix={<LockKeyhole size={16} aria-hidden />}
           placeholder={t('auth.passwordPlaceholder')}
           autoComplete="current-password"
         />
       </Form.Item>
-      <Button type="primary" htmlType="submit" block loading={pending} style={{ height: 48, marginTop: 4 }}>
+      <Button
+        type="primary"
+        htmlType="submit"
+        block
+        loading={pending}
+        // the form is disabled while signing in; keep the button looking active so its spinner shows
+        disabled={false}
+        style={{ height: 48, marginTop: 4 }}
+      >
         {t('auth.signIn')}
       </Button>
     </Form>

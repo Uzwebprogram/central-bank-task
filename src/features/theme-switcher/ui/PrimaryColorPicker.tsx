@@ -13,7 +13,11 @@ export function PrimaryColorPicker({ large = false }: { large?: boolean }) {
 
   return (
     <>
-      <div className={`${styles.dots} ${large ? styles.large : ''}`} role="radiogroup" aria-label={t('settings.primary')}>
+      <div
+        className={`${styles.dots} ${large ? styles.large : ''}`}
+        role="radiogroup"
+        aria-label={t('settings.primary')}
+      >
         {THEME_PRESETS.map((preset) => (
           <button
             key={preset.id}

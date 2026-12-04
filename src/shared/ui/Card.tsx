@@ -6,5 +6,10 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function Card({ flush, className, ...rest }: CardProps) {
-  return <div className={[styles.card, flush && styles.flush, className].filter(Boolean).join(' ')} {...rest} />;
+  return (
+    <div
+      className={[styles.card, flush && styles.flush, className].filter(Boolean).join(' ')}
+      {...rest}
+    />
+  );
 }

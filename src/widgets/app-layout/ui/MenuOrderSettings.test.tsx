@@ -7,13 +7,23 @@ import { renderWithProviders } from '@/test/render';
 import { MenuOrderSettings } from './MenuOrderSettings';
 import { orderNavItems } from './nav-items';
 
-const names = () => within(screen.getByRole('list')).getAllByRole('listitem').map((li) => li.textContent);
+const names = () =>
+  within(screen.getByRole('list'))
+    .getAllByRole('listitem')
+    .map((li) => li.textContent);
 
 describe('menu order', () => {
   beforeEach(() => {
     useThemeStore.getState().reset();
     useSessionStore.getState().setSession({
-      user: { id: 'u1', firstName: 'Aziz', lastName: 'Karimov', email: 'a@bank.uz', roles: ['PAYMENT'], lastLoginAt: null },
+      user: {
+        id: 'u1',
+        firstName: 'Aziz',
+        lastName: 'Karimov',
+        email: 'a@bank.uz',
+        roles: ['PAYMENT'],
+        lastLoginAt: null,
+      },
       csrfToken: 't',
       expiresAt: '',
     });
