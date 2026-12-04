@@ -261,6 +261,8 @@ export const ru: Messages = {
     radius: 'Скругление углов',
     radiusHint: '4 / 10 / 16 px',
     radiusSizes: { s: 'Малое', m: 'Среднее', l: 'Большое' },
+    navPosition: 'Расположение меню',
+    navPositions: { left: 'Слева', right: 'Справа', top: 'Сверху', bottom: 'Снизу' },
     menuOrder: 'Порядок меню',
     menuOrderHint: 'Перетащите пункт мышью или используйте стрелки. Порядок сохраняется в браузере.',
     moveUp: 'Выше',

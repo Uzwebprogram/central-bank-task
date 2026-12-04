@@ -261,6 +261,8 @@ export const en: Messages = {
     radius: 'Corner radius',
     radiusHint: '4 / 10 / 16 px',
     radiusSizes: { s: 'Small', m: 'Medium', l: 'Large' },
+    navPosition: 'Menu position',
+    navPositions: { left: 'Left', right: 'Right', top: 'Top', bottom: 'Bottom' },
     menuOrder: 'Menu order',
     menuOrderHint: 'Drag an item or use the arrows to move it. The order is saved in this browser.',
     moveUp: 'Move up',

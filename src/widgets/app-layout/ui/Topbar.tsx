@@ -26,11 +26,11 @@ export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () =
         <Menu size={18} />
       </button>
       <nav className={styles.crumbs} aria-label="breadcrumb">
-        <span>{t('nav.home')}</span>
+        <span className={crumb ? styles.crumbParent : undefined}>{t('nav.home')}</span>
         {crumb && (
           <>
-            <ChevronRight size={13} aria-hidden />
-            <b>{crumb}</b>
+            <ChevronRight size={13} aria-hidden className={styles.crumbParent} />
+            <b className={styles.crumbCurrent}>{crumb}</b>
           </>
         )}
       </nav>

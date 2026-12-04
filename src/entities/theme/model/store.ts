@@ -12,6 +12,7 @@ export const THEME_PRESETS = [
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type RadiusSize = 's' | 'm' | 'l';
+export type NavPosition = 'left' | 'right' | 'top' | 'bottom';
 
 export const RADIUS_PX: Record<RadiusSize, number> = { s: 4, m: 10, l: 16 };
 
@@ -23,12 +24,15 @@ interface ThemeState {
   sidebarCollapsed: boolean;
   /** Sidebar item keys in the order the user chose; empty means the default order. */
   navOrder: string[];
+  /** Where the main navigation sits: a side panel, a top bar or a bottom dock. */
+  navPosition: NavPosition;
   setMode: (mode: ThemeMode) => void;
   setPrimary: (color: string) => void;
   toggleCompact: () => void;
   setRadius: (radius: RadiusSize) => void;
   toggleSidebar: () => void;
   setNavOrder: (order: string[]) => void;
+  setNavPosition: (position: NavPosition) => void;
   reset: () => void;
 }
 
@@ -39,6 +43,7 @@ const DEFAULTS = {
   radius: 'm' as RadiusSize,
   sidebarCollapsed: false,
   navOrder: [] as string[],
+  navPosition: 'left' as NavPosition,
 };
 
 /** UI preferences only. Nothing security-related is ever persisted in the browser. */
@@ -52,6 +57,7 @@ export const useThemeStore = create<ThemeState>()(
       setRadius: (radius) => set({ radius }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setNavOrder: (navOrder) => set({ navOrder }),
+      setNavPosition: (navPosition) => set({ navPosition }),
       reset: () => set(DEFAULTS),
     }),
     { name: 'urm-theme', version: 1 },
