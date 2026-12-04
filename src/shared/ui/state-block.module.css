@@ -30,7 +30,7 @@
 
 .primary {
   background: var(--p50);
-  color: var(--p);
+  color: var(--pt);
 }
 
 .muted {

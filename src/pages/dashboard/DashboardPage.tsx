@@ -47,7 +47,7 @@ export function DashboardPage() {
           </div>
         </div>
         {isAdmin && (
-          <Button size="large" icon={<Plus size={16} aria-hidden />} onClick={() => navigate(paths.userCreate)} style={{ color: 'var(--p)', fontWeight: 600 }}>
+          <Button size="large" icon={<Plus size={16} aria-hidden />} onClick={() => navigate(paths.userCreate)} style={{ color: 'var(--pt)', fontWeight: 600 }}>
             {t('dashboard.addUser')}
           </Button>
         )}

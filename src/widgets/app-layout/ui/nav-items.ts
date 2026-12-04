@@ -1,4 +1,12 @@
-import { ClipboardList, CreditCard, LayoutDashboard, LineChart, Settings, Users, type LucideIcon } from 'lucide-react';
+import {
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
+  LineChart,
+  Settings,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { paths } from '@/shared/config';
 import type { RoleCode } from '@/shared/contracts';
 
@@ -17,3 +25,11 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'audit', to: paths.audit, icon: ClipboardList, role: 'ADMIN' },
   { key: 'settings', to: paths.settings, icon: Settings },
 ];
+
+export function orderNavItems<T extends { key: string }>(items: T[], order: string[]): T[] {
+  const rank = (key: string) => {
+    const index = order.indexOf(key);
+    return index === -1 ? order.length + items.findIndex((item) => item.key === key) : index;
+  };
+  return [...items].sort((a, b) => rank(a.key) - rank(b.key));
+}

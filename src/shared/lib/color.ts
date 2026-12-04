@@ -43,3 +43,12 @@ export function hasEnoughContrast(background: string): boolean {
 export function isHexColor(value: string): boolean {
   return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value);
 }
+
+export function readableAccent(color: string, surface: string, min = 4.5): string {
+  const target = luminance(surface) < 0.2 ? '#FFFFFF' : '#000000';
+  for (let step = 0; step <= 20; step++) {
+    const candidate = mix(color, target, step * 0.05);
+    if (contrastRatio(candidate, surface) >= min) return candidate;
+  }
+  return target;
+}

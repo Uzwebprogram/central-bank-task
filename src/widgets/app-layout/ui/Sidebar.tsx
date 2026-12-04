@@ -7,15 +7,19 @@ import { useThemeStore } from '@/entities/theme';
 import { hasAnyRole } from '@/shared/contracts';
 import { LogoMark } from '@/shared/ui';
 import styles from './layout.module.css';
-import { NAV_ITEMS } from './nav-items';
+import { NAV_ITEMS, orderNavItems } from './nav-items';
 
 export function Sidebar({ onNavigate, inDrawer = false }: { onNavigate?: () => void; inDrawer?: boolean }) {
   const { t } = useTranslation();
   const { user } = useSession();
   const collapsed = useThemeStore((s) => s.sidebarCollapsed) && !inDrawer;
   const toggle = useThemeStore((s) => s.toggleSidebar);
+  const navOrder = useThemeStore((s) => s.navOrder);
   const roles = user?.roles ?? [];
-  const items = NAV_ITEMS.filter((item) => !item.role || hasAnyRole(roles, [item.role]));
+  const items = orderNavItems(
+    NAV_ITEMS.filter((item) => !item.role || hasAnyRole(roles, [item.role])),
+    navOrder,
+  );
 
   return (
     <nav className={`${styles.sidebar} ${collapsed ? styles.collapsed : ''}`} aria-label={t('nav.menu')}>

@@ -70,7 +70,7 @@
 
 .tile:hover {
   transform: translateY(-2px);
-  border-color: var(--p);
+  border-color: var(--pt);
 }
 
 .tileLocked {
@@ -88,7 +88,7 @@
   height: 42px;
   border-radius: 12px;
   background: var(--p50);
-  color: var(--p);
+  color: var(--pt);
   display: flex;
   align-items: center;
   justify-content: center;

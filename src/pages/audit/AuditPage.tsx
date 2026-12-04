@@ -8,12 +8,12 @@ import { Card, PageHeader } from '@/shared/ui';
 
 const KIND: Record<AuditAction, [string, string, LucideIcon]> = {
   'user.create': ['var(--ok-bg)', 'var(--ok-fg)', Plus],
-  'user.update': ['var(--p50)', 'var(--p)', Pencil],
+  'user.update': ['var(--p50)', 'var(--pt)', Pencil],
   'user.roles': ['var(--role-reports-bg)', 'var(--role-reports-fg)', KeyRound],
   'user.block': ['var(--wt-bg)', 'var(--wt-fg)', Ban],
   'user.activate': ['var(--ok-bg)', 'var(--ok-fg)', CheckCircle2],
   'user.delete': ['var(--no-bg)', 'var(--no-fg)', Trash2],
-  'auth.login': ['var(--p50)', 'var(--p)', LogIn],
+  'auth.login': ['var(--p50)', 'var(--pt)', LogIn],
   'auth.logout': ['var(--hov)', 'var(--fg2)', LogOut],
   'auth.sessions_revoked': ['var(--wt-bg)', 'var(--wt-fg)', ShieldOff],
 };

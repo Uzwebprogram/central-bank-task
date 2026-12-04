@@ -21,11 +21,13 @@ interface ThemeState {
   compact: boolean;
   radius: RadiusSize;
   sidebarCollapsed: boolean;
+  navOrder: string[];
   setMode: (mode: ThemeMode) => void;
   setPrimary: (color: string) => void;
   toggleCompact: () => void;
   setRadius: (radius: RadiusSize) => void;
   toggleSidebar: () => void;
+  setNavOrder: (order: string[]) => void;
   reset: () => void;
 }
 
@@ -35,6 +37,7 @@ const DEFAULTS = {
   compact: false,
   radius: 'm' as RadiusSize,
   sidebarCollapsed: false,
+  navOrder: [] as string[],
 };
 
 export const useThemeStore = create<ThemeState>()(
@@ -46,6 +49,7 @@ export const useThemeStore = create<ThemeState>()(
       toggleCompact: () => set((s) => ({ compact: !s.compact })),
       setRadius: (radius) => set({ radius }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+      setNavOrder: (navOrder) => set({ navOrder }),
       reset: () => set(DEFAULTS),
     }),
     { name: 'urm-theme', version: 1 },

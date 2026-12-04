@@ -1,7 +1,11 @@
 .shell {
   display: flex;
   min-height: 100vh;
-  background: linear-gradient(170deg, var(--p) 0%, var(--pd) 100%);
+  background: linear-gradient(
+    170deg,
+    var(--side-from, var(--p)) 0%,
+    var(--side-to, var(--pd)) 100%
+  );
 }
 
 .sidebar {
@@ -95,7 +99,7 @@
 
 .active {
   background: var(--bg);
-  color: var(--p);
+  color: var(--pt);
   font-weight: 600;
   margin-right: 0;
   border-radius: 14px 0 0 14px;
@@ -103,7 +107,7 @@
 
 .active:hover {
   background: var(--bg);
-  color: var(--p);
+  color: var(--pt);
 }
 
 .active .itemIcon {
@@ -219,7 +223,7 @@
 }
 
 .iconButton:hover {
-  color: var(--p);
+  color: var(--pt);
 }
 
 .profile {
@@ -306,7 +310,11 @@
 
 .drawerBody {
   height: 100%;
-  background: linear-gradient(170deg, var(--p) 0%, var(--pd) 100%);
+  background: linear-gradient(
+    170deg,
+    var(--side-from, var(--p)) 0%,
+    var(--side-to, var(--pd)) 100%
+  );
 }
 
 .drawerBody .sidebar {

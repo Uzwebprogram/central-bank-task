@@ -7,6 +7,7 @@
   --p: #1d4ed8;
   --pd: #1e3a8a;
   --p50: #eef3ff;
+  --pt: #1d4ed8;
   --bg: #f3f6fb;
   --card: #ffffff;
   --fg: #0f172a;
@@ -84,7 +85,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--p);
+  outline: 3px solid var(--pt);
   outline-offset: 2px;
 }
 
