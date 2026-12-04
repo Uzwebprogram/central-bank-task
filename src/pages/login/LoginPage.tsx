@@ -23,6 +23,21 @@ export function LoginPage() {
   const returnTo = state.from ? `${state.from.pathname}${state.from.search ?? ''}` : paths.home;
   const error = params.get('error');
 
+  const loginErrorText = (code: string): string => {
+    switch (code) {
+      case 'blocked':
+        return t('errors.codes.USER_BLOCKED');
+      case 'no_access':
+        return t('auth.noAccess');
+      case 'login_expired':
+        return t('auth.loginExpired');
+      case 'idp_unavailable':
+        return t('errors.codes.IDENTITY_PROVIDER_ERROR');
+      default:
+        return t('auth.loginFailed');
+    }
+  };
+
   if (status === 'authenticated') return <Navigate to={returnTo} replace />;
 
   return (
@@ -75,14 +90,14 @@ export function LoginPage() {
             <h2>{t('auth.title')}</h2>
             <p>{t('auth.subtitle')}</p>
           </div>
-          {state.loggedOut && <Alert type="success" showIcon message={t('auth.loggedOut')} />}
-          {error === 'session_expired' && <Alert type="warning" showIcon message={t('auth.sessionExpired')} />}
+          {(state.loggedOut || params.has('logged_out')) && (
+            <Alert type="success" showIcon message={t('auth.loggedOut')} />
+          )}
+          {error === 'session_expired' && (
+            <Alert type="warning" showIcon message={t('auth.sessionExpired')} />
+          )}
           {error && error !== 'session_expired' && (
-            <Alert
-              type="error"
-              showIcon
-              message={error === 'blocked' ? t('errors.codes.USER_BLOCKED') : t('auth.loginFailed')}
-            />
+            <Alert type="error" showIcon message={loginErrorText(error)} />
           )}
           <Button
             type="primary"

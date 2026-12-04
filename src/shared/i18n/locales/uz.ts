@@ -67,6 +67,8 @@ export const uz = {
     sessionExpired: 'Sessiya muddati tugadi, qaytadan kiring',
     loggedOut: 'Tizimdan chiqdingiz',
     loginFailed: 'Kirish amalga oshmadi. Qayta urinib koʻring.',
+    noAccess: "Bu hisob tizimda ro'yxatdan o'tmagan. Administratorga murojaat qiling.",
+    loginExpired: "Kirish vaqti tugadi, qaytadan urinib ko'ring.",
     securityPoints: {
       cookie: 'Sessiya faqat httpOnly cookie\'da',
       csrf: 'CSRF va brute-force himoyasi',

@@ -69,6 +69,8 @@ export const en: Messages = {
     sessionExpired: 'Your session has expired, please sign in again',
     loggedOut: 'You have signed out',
     loginFailed: 'Sign in failed. Please try again.',
+    noAccess: 'This account is not registered in the system. Contact an administrator.',
+    loginExpired: 'Sign-in took too long, please try again.',
     securityPoints: {
       cookie: 'Session lives only in an httpOnly cookie',
       csrf: 'CSRF and brute-force protection',

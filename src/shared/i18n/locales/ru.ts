@@ -69,6 +69,8 @@ export const ru: Messages = {
     sessionExpired: 'Сессия истекла, войдите снова',
     loggedOut: 'Вы вышли из системы',
     loginFailed: 'Не удалось войти. Попробуйте ещё раз.',
+    noAccess: 'Этот аккаунт не зарегистрирован в системе. Обратитесь к администратору.',
+    loginExpired: 'Время входа истекло, попробуйте ещё раз.',
     securityPoints: {
       cookie: 'Сессия только в httpOnly cookie',
       csrf: 'Защита от CSRF и подбора пароля',
