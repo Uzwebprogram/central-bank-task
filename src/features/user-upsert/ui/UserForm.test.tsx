@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetMockDb } from '@/mocks/handlers';
 import { setCsrfToken } from '@/shared/api';
@@ -79,5 +80,31 @@ describe('UserForm', () => {
     await user.click(await screen.findByRole('button', { name: /Hisobotlar/ }));
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ email: 'abdulaziz.r@bank.uz' })));
+  });
+
+  it('leaves the page after saving without the unsaved-changes prompt', async () => {
+    function Page() {
+      const navigate = useNavigate();
+      const [actions, setActions] = useState<ReactNode>(null);
+      return (
+        <>
+          <div>{actions}</div>
+          <UserForm onDone={() => navigate('/users')} onCancel={noop} renderActions={setActions} />
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    renderWithProviders([
+      { path: '/', element: <Page /> },
+      { path: '/users', element: <p>users list</p> },
+    ]);
+    await user.type(screen.getByLabelText('Ism'), 'Bobur');
+    await user.type(screen.getByLabelText('Familiya'), 'Qodirov');
+    await user.type(screen.getByLabelText('Email'), 'bobur.q@bank.uz');
+    await user.type(screen.getByLabelText('Parol'), 'Strong!Pass1');
+    await user.click(await screen.findByRole('button', { name: /To'lovlar/ }));
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    expect(await screen.findByText('users list')).toBeInTheDocument();
+    expect(screen.queryByText("Saqlanmagan o'zgarishlar bor")).not.toBeInTheDocument();
   });
 });
