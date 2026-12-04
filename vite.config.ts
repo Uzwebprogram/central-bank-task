@@ -10,9 +10,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Same single-origin layout as nginx in production: /api -> NestJS, /auth -> Keycloak.
     proxy: {
-      // local development against the real stack (docker compose exposes nginx on :80)
-      '/api': { target: process.env.VITE_PROXY_TARGET ?? 'http://localhost', changeOrigin: false },
+      '/api': { target: process.env.API_TARGET ?? 'http://localhost:3000', changeOrigin: false, xfwd: true },
+      '/auth': { target: process.env.KEYCLOAK_TARGET ?? 'http://localhost:8081', changeOrigin: false, xfwd: true },
     },
   },
   build: {
