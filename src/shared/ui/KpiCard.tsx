@@ -13,7 +13,14 @@ interface KpiCardProps {
   loading?: boolean;
 }
 
-export function KpiCard({ label, value, hint, icon: Icon, tone = 'primary', loading }: KpiCardProps) {
+export function KpiCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone = 'primary',
+  loading,
+}: KpiCardProps) {
   return (
     <Card className={styles.kpi}>
       <div className={styles.top}>

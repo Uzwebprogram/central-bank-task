@@ -17,7 +17,8 @@ export function UserStatusSwitch({ user }: { user: User }) {
     mutation.mutate(
       { id: user.id, isActive },
       {
-        onSuccess: () => message.success(t(isActive ? 'users.activated' : 'users.blocked', { name })),
+        onSuccess: () =>
+          message.success(t(isActive ? 'users.activated' : 'users.blocked', { name })),
         onError: (error) => message.error(errorMessage(error)),
       },
     );
@@ -29,7 +30,8 @@ export function UserStatusSwitch({ user }: { user: User }) {
         <Switch
           size="small"
           checked={user.isActive}
-          disabled={locked}
+          disabled={locked || mutation.isPending}
+          loading={mutation.isPending}
           onChange={toggle}
           aria-label={`${t('users.toggleTitle')}: ${name}`}
         />

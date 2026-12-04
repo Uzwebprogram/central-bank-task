@@ -2,7 +2,13 @@ import { Segmented, Select, Table, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReportCharts } from '@/widgets/report-charts';
-import { REPORT_TYPES, useReports, useReportSummary, type Report, type ReportType } from '@/entities/report';
+import {
+  REPORT_TYPES,
+  useReports,
+  useReportSummary,
+  type Report,
+  type ReportType,
+} from '@/entities/report';
 import { formatDate, formatMillions } from '@/shared/lib';
 import { Card, PageHeader, Pill } from '@/shared/ui';
 
@@ -19,13 +25,27 @@ export function ReportsPage() {
   const years = summary.data?.availableYears ?? [year];
 
   const columns: TableProps<Report>['columns'] = [
-    { key: 'title', title: t('reports.colName'), dataIndex: 'title', render: (v: string) => <b style={{ fontWeight: 600 }}>{v}</b> },
-    { key: 'type', title: t('reports.colType'), dataIndex: 'type', render: (v: ReportType) => <Pill tone="inf">{t(`reports.types.${v}`)}</Pill> },
+    {
+      key: 'title',
+      title: t('reports.colName'),
+      dataIndex: 'title',
+      render: (v: string) => <b style={{ fontWeight: 600 }}>{v}</b>,
+    },
+    {
+      key: 'type',
+      title: t('reports.colType'),
+      dataIndex: 'type',
+      render: (v: ReportType) => <Pill tone="inf">{t(`reports.types.${v}`)}</Pill>,
+    },
     {
       key: 'period',
       title: t('reports.colPeriod'),
       responsive: ['md'],
-      render: (_, r) => <span style={{ fontSize: 12.5, color: 'var(--fg2)', whiteSpace: 'nowrap' }}>{formatDate(r.periodFrom)} — {formatDate(r.periodTo)}</span>,
+      render: (_, r) => (
+        <span style={{ fontSize: 12.5, color: 'var(--fg2)', whiteSpace: 'nowrap' }}>
+          {formatDate(r.periodFrom)} — {formatDate(r.periodTo)}
+        </span>
+      ),
     },
     {
       key: 'total',
@@ -37,7 +57,15 @@ export function ReportsPage() {
         </span>
       ),
     },
-    { key: 'created', title: t('reports.colCreated'), dataIndex: 'createdAt', responsive: ['sm'], render: (v: string) => <span style={{ fontSize: 12.5, color: 'var(--fg2)' }}>{formatDate(v)}</span> },
+    {
+      key: 'created',
+      title: t('reports.colCreated'),
+      dataIndex: 'createdAt',
+      responsive: ['sm'],
+      render: (v: string) => (
+        <span style={{ fontSize: 12.5, color: 'var(--fg2)' }}>{formatDate(v)}</span>
+      ),
+    },
   ];
 
   return (
@@ -57,12 +85,30 @@ export function ReportsPage() {
           />
         }
       />
-      <ReportCharts summary={summary.data} loading={summary.isLoading} currentMonth={year === now.getFullYear() ? now.getMonth() + 1 : undefined} />
+      <ReportCharts
+        summary={summary.data}
+        loading={summary.isLoading}
+        currentMonth={year === now.getFullYear() ? now.getMonth() + 1 : undefined}
+      />
       <Card flush>
-        <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div
+          style={{
+            padding: '16px 18px',
+            borderBottom: '1px solid var(--line)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
             <b style={{ fontSize: 15 }}>{t('reports.listTitle')}</b>
-            {list.data && <span style={{ fontSize: 12.5, color: 'var(--fg2)', marginLeft: 10 }}>{t('reports.count', { count: list.data.meta.total })}</span>}
+            {list.data && (
+              <span style={{ fontSize: 12.5, color: 'var(--fg2)', marginLeft: 10 }}>
+                {t('reports.count', { count: list.data.meta.total })}
+              </span>
+            )}
           </div>
           <Select<ReportType | 'all'>
             style={{ width: 180 }}
@@ -71,7 +117,10 @@ export function ReportsPage() {
               setType(v === 'all' ? undefined : v);
               setPage(1);
             }}
-            options={[{ value: 'all', label: t('reports.allTypes') }, ...REPORT_TYPES.map((v) => ({ value: v, label: t(`reports.types.${v}`) }))]}
+            options={[
+              { value: 'all', label: t('reports.allTypes') },
+              ...REPORT_TYPES.map((v) => ({ value: v, label: t(`reports.types.${v}`) })),
+            ]}
             aria-label={t('reports.colType')}
           />
         </div>

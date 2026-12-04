@@ -29,6 +29,7 @@ export const ru: Messages = {
     demoBanner: 'Демо-режим: данные приходят из mock API в браузере, сервер не подключён.',
   },
   nav: {
+    loggingOut: 'Выходим из системы…',
     menu: 'Меню',
     home: 'Главная',
     users: 'Пользователи',

@@ -10,9 +10,10 @@ interface Props {
   form: FormInstance<Credentials>;
   returnTo: string;
   notice?: React.ReactNode;
+  onPendingChange?: (pending: boolean) => void;
 }
 
-export function LoginForm({ form, returnTo, notice }: Props) {
+export function LoginForm({ form, returnTo, notice, onPendingChange }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setSession = useSessionStore((s) => s.setSession);
@@ -20,7 +21,9 @@ export function LoginForm({ form, returnTo, notice }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (values: Credentials) => {
+    if (pending) return;
     setPending(true);
+    onPendingChange?.(true);
     setError(null);
     try {
       const { data } = await sessionApi.login({
@@ -34,6 +37,7 @@ export function LoginForm({ form, returnTo, notice }: Props) {
       form.setFieldValue('password', '');
     } finally {
       setPending(false);
+      onPendingChange?.(false);
     }
   };
 
@@ -84,6 +88,7 @@ export function LoginForm({ form, returnTo, notice }: Props) {
         htmlType="submit"
         block
         loading={pending}
+        disabled={false}
         style={{ height: 48, marginTop: 4 }}
       >
         {t('auth.signIn')}

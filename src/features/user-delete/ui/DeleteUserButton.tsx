@@ -12,10 +12,14 @@ export function DeleteUserButton({ user }: { user: User }) {
   const mutation = useDeleteUser();
   const isSelf = me?.id === user.id;
   const name = `${user.firstName} ${user.lastName}`;
-  const reason = isSelf ? t('users.cannotDeleteSelf') : user.isSystem ? t('users.cannotDeleteSystem') : t('common.delete');
+  const reason = isSelf
+    ? t('users.cannotDeleteSelf')
+    : user.isSystem
+      ? t('users.cannotDeleteSystem')
+      : t('common.delete');
 
   const confirm = () => {
-    modal.confirm({
+    const dialog = modal.confirm({
       title: t('users.deleteTitle', { name }),
       content: t('users.deleteText'),
       icon: null,
@@ -23,11 +27,21 @@ export function DeleteUserButton({ user }: { user: User }) {
       okButtonProps: { danger: true },
       cancelText: t('common.cancel'),
       centered: true,
-      onOk: () =>
-        mutation.mutateAsync(user, {
+      onOk: () => {
+        dialog.update({
+          cancelButtonProps: { disabled: true },
+          closable: false,
+          keyboard: false,
+          maskClosable: false,
+        });
+        return mutation.mutateAsync(user, {
           onSuccess: () => message.success(t('users.deleted', { name })),
-          onError: (error) => message.error(errorMessage(error)),
-        }),
+          onError: (error) => {
+            message.error(errorMessage(error));
+            dialog.update({ cancelButtonProps: { disabled: false }, keyboard: true });
+          },
+        });
+      },
     });
   };
 
@@ -38,6 +52,7 @@ export function DeleteUserButton({ user }: { user: User }) {
         shape="circle"
         danger
         disabled={isSelf || user.isSystem}
+        loading={mutation.isPending}
         icon={<Trash2 size={17} aria-hidden />}
         onClick={confirm}
         aria-label={`${t('common.delete')}: ${name}`}

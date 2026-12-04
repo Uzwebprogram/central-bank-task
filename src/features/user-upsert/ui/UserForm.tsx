@@ -106,7 +106,7 @@ export function UserForm({ user, isSelf = false, onDone, onCancel, renderActions
     renderActions(
       <>
         {dirty && !saved && <Pill tone="wt">{t('userForm.unsaved')}</Pill>}
-        <Button size="large" onClick={onCancel}>
+        <Button size="large" onClick={onCancel} disabled={pending}>
           {t('common.cancel')}
         </Button>
         <Button size="large" type="primary" loading={pending} onClick={() => form.submit()}>

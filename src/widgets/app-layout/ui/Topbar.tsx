@@ -9,20 +9,28 @@ import { ThemeQuickPanel } from '@/features/theme-switcher';
 import { useSession } from '@/entities/session';
 import { UserAvatar } from '@/entities/user';
 import { paths } from '@/shared/config';
+import { BusyOverlay } from '@/shared/ui';
 import styles from './layout.module.css';
 
 export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const logout = useLogout();
+  const { logout, pending: loggingOut } = useLogout();
   const { user } = useSession();
   const [themeOpen, setThemeOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   if (!user) return null;
 
   return (
     <header className={styles.topbar}>
-      <button type="button" className={`${styles.iconButton} ${styles.burger}`} onClick={onOpenMenu} aria-label={t('nav.openMenu')}>
+      {loggingOut && <BusyOverlay text={t('nav.loggingOut')} />}
+      <button
+        type="button"
+        className={`${styles.iconButton} ${styles.burger}`}
+        onClick={onOpenMenu}
+        aria-label={t('nav.openMenu')}
+      >
         <Menu size={18} />
       </button>
       <nav className={styles.crumbs} aria-label="breadcrumb">
@@ -50,15 +58,25 @@ export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () =
         </button>
       </Popover>
       <Dropdown
+        disabled={loggingOut}
+        open={profileOpen && !loggingOut}
+        onOpenChange={setProfileOpen}
         trigger={['click']}
         placement="bottomRight"
         menu={{
           items: [
             { key: 'settings', icon: <Settings size={16} />, label: t('nav.profileSettings') },
             { type: 'divider' },
-            { key: 'logout', icon: <LogOut size={16} />, label: t('nav.logout'), danger: true },
+            {
+              key: 'logout',
+              icon: <LogOut size={16} />,
+              label: t('nav.logout'),
+              danger: true,
+              disabled: loggingOut,
+            },
           ],
           onClick: ({ key }) => {
+            setProfileOpen(false);
             if (key === 'settings') navigate(paths.settings);
             if (key === 'logout') void logout();
           },

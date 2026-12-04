@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { userKeys, usersApi, type CreateUserPayload, type UpdateUserPayload } from '@/entities/user';
+import {
+  userKeys,
+  usersApi,
+  type CreateUserPayload,
+  type UpdateUserPayload,
+} from '@/entities/user';
 
 export function useCreateUser() {
   const client = useQueryClient();
