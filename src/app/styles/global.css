@@ -3,11 +3,13 @@
 @import '@fontsource/montserrat/600.css';
 @import '@fontsource/montserrat/700.css';
 
-/* Values below are defaults; ThemeProvider overrides --p, --pd, --p50 and --r at runtime. */
+/* Values below are defaults; ThemeProvider overrides --p, --pd, --p50, --pt and --r at runtime. */
 :root {
   --p: #1d4ed8;
   --pd: #1e3a8a;
   --p50: #eef3ff;
+  /* primary used as text or icon colour; lighter in dark mode */
+  --pt: #1d4ed8;
   --bg: #f3f6fb;
   --card: #ffffff;
   --fg: #0f172a;
@@ -85,7 +87,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--p);
+  outline: 3px solid var(--pt);
   outline-offset: 2px;
 }
 

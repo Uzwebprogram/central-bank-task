@@ -45,7 +45,7 @@ export function ActiveSessions() {
           const Icon = mobile ? Smartphone : Laptop;
           return (
             <div key={session.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderTop: '1px solid var(--line)' }}>
-              <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--p50)', color: 'var(--p)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }} aria-hidden>
+              <span style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--p50)', color: 'var(--pt)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }} aria-hidden>
                 <Icon size={17} />
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>

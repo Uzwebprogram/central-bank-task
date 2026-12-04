@@ -17,3 +17,12 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'audit', to: paths.audit, icon: ClipboardList, role: 'ADMIN' },
   { key: 'settings', to: paths.settings, icon: Settings },
 ];
+
+/** Applies the saved order; items missing from it keep their default place at the end. */
+export function orderNavItems<T extends { key: string }>(items: T[], order: string[]): T[] {
+  const rank = (key: string) => {
+    const index = order.indexOf(key);
+    return index === -1 ? order.length + items.findIndex((item) => item.key === key) : index;
+  };
+  return [...items].sort((a, b) => rank(a.key) - rank(b.key));
+}

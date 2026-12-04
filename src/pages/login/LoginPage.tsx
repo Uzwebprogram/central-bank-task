@@ -2,6 +2,7 @@ import { Alert, Form } from 'antd';
 import { ClipboardCheck, Cookie, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router-dom';
+import { SplashScreen } from '@/widgets/splash-screen';
 import { DEMO_PASSWORD, DemoAccounts, LoginForm } from '@/features/auth';
 import { LanguageMenu } from '@/features/language-switcher';
 import { useSession, type Credentials } from '@/entities/session';
@@ -49,6 +50,7 @@ export function LoginPage() {
 
   return (
     <div className={styles.page}>
+      <SplashScreen />
       <section className={styles.brand}>
         <div className={styles.ring} />
         <div className={styles.brandTop}>
