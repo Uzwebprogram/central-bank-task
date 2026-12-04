@@ -1,0 +1,182 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  background: var(--bg);
+}
+
+.brand {
+  width: 50%;
+  max-width: 720px;
+  background: linear-gradient(160deg, var(--p), var(--pd));
+  color: #fff;
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  border-radius: 0 32px 32px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.ring {
+  position: absolute;
+  right: -90px;
+  top: -110px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 56px solid rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.brandTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logoName {
+  font-size: 17px;
+  font-weight: 700;
+  display: block;
+}
+
+.logoTag {
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+
+.hero {
+  max-width: 470px;
+  position: relative;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hero p {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.demoTitle {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.demoNote {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  font-size: 13.5px;
+}
+
+.points span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.points svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.formSide {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.form p {
+  margin: 6px 0 0;
+  color: var(--fg2);
+}
+
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 12.5px;
+  color: var(--fg2);
+  line-height: 1.5;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: var(--p50);
+}
+
+.note svg {
+  flex: none;
+  color: var(--p);
+  margin-top: 1px;
+}
+
+.mobileLang {
+  display: none;
+  align-self: flex-end;
+}
+
+@media (max-width: 992px) {
+  .page {
+    flex-direction: column;
+  }
+
+  .brand {
+    width: 100%;
+    max-width: none;
+    border-radius: 0 0 28px 28px;
+    padding: 28px 22px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+}

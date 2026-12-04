@@ -1,0 +1,106 @@
+import { Alert, Button } from 'antd';
+import { ClipboardCheck, Cookie, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Navigate, useLocation } from 'react-router-dom';
+import { DemoAccounts } from '@/features/auth';
+import { LanguageMenu } from '@/features/language-switcher';
+import { sessionApi, useSession } from '@/entities/session';
+import { env, paths } from '@/shared/config';
+import { LogoMark } from '@/shared/ui';
+import styles from './login.module.css';
+
+interface LocationState {
+  from?: { pathname: string; search?: string };
+  loggedOut?: boolean;
+}
+
+export function LoginPage() {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const { status } = useSession();
+  const state = (location.state ?? {}) as LocationState;
+  const params = new URLSearchParams(location.search);
+  const returnTo = state.from ? `${state.from.pathname}${state.from.search ?? ''}` : paths.home;
+  const error = params.get('error');
+
+  if (status === 'authenticated') return <Navigate to={returnTo} replace />;
+
+  return (
+    <div className={styles.page}>
+      <section className={styles.brand}>
+        <div className={styles.ring} />
+        <div className={styles.brandTop}>
+          <div className={styles.logo}>
+            <LogoMark size={44} />
+            <div>
+              <span className={styles.logoName}>{t('common.appName')}</span>
+              <span className={styles.logoTag}>{t('common.appTagline')}</span>
+            </div>
+          </div>
+          <LanguageMenu variant="light" />
+        </div>
+        <div className={styles.hero}>
+          <h1>{t('auth.heroTitle')}</h1>
+          <p>{t('auth.heroText')}</p>
+        </div>
+        {env.demoMode ? (
+          <div className={styles.demo}>
+            <span className={styles.demoTitle}>{t('auth.demoTitle')}</span>
+            <DemoAccounts returnTo={returnTo} />
+            <span className={styles.demoNote}>
+              {t('auth.demoNote')} · {t('auth.blockedHint')}
+            </span>
+          </div>
+        ) : (
+          <div className={styles.points}>
+            <span>
+              <Cookie size={18} aria-hidden />
+              {t('auth.securityPoints.cookie')}
+            </span>
+            <span>
+              <ShieldCheck size={18} aria-hidden />
+              {t('auth.securityPoints.csrf')}
+            </span>
+            <span>
+              <ClipboardCheck size={18} aria-hidden />
+              {t('auth.securityPoints.audit')}
+            </span>
+          </div>
+        )}
+      </section>
+
+      <section className={styles.formSide}>
+        <div className={styles.form}>
+          <div>
+            <h2>{t('auth.title')}</h2>
+            <p>{t('auth.subtitle')}</p>
+          </div>
+          {state.loggedOut && <Alert type="success" showIcon message={t('auth.loggedOut')} />}
+          {error === 'session_expired' && <Alert type="warning" showIcon message={t('auth.sessionExpired')} />}
+          {error && error !== 'session_expired' && (
+            <Alert
+              type="error"
+              showIcon
+              message={error === 'blocked' ? t('errors.codes.USER_BLOCKED') : t('auth.loginFailed')}
+            />
+          )}
+          <Button
+            type="primary"
+            size="large"
+            block
+            icon={<LockKeyhole size={18} aria-hidden />}
+            style={{ height: 48 }}
+            onClick={() => sessionApi.login(returnTo)}
+            disabled={env.demoMode}
+          >
+            {t('auth.signInSso')}
+          </Button>
+          <div className={styles.note}>
+            <ShieldCheck size={18} aria-hidden />
+            <span>{t('auth.ssoNote')}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
