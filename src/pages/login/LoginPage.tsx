@@ -1,10 +1,10 @@
-import { Alert, Button } from 'antd';
-import { ClipboardCheck, Cookie, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Alert, Form } from 'antd';
+import { ClipboardCheck, Cookie, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router-dom';
-import { DemoAccounts } from '@/features/auth';
+import { DEMO_PASSWORD, DemoAccounts, LoginForm } from '@/features/auth';
 import { LanguageMenu } from '@/features/language-switcher';
-import { sessionApi, useSession } from '@/entities/session';
+import { useSession, type Credentials } from '@/entities/session';
 import { env, paths } from '@/shared/config';
 import { LogoMark } from '@/shared/ui';
 import styles from './login.module.css';
@@ -18,10 +18,16 @@ export function LoginPage() {
   const { t } = useTranslation();
   const location = useLocation();
   const { status } = useSession();
+  const [form] = Form.useForm<Credentials>();
   const state = (location.state ?? {}) as LocationState;
   const params = new URLSearchParams(location.search);
   const returnTo = state.from ? `${state.from.pathname}${state.from.search ?? ''}` : paths.home;
   const error = params.get('error');
+
+  const pickDemo = (email: string) => {
+    form.setFieldsValue({ email, password: DEMO_PASSWORD });
+    form.submit();
+  };
 
   const loginErrorText = (code: string): string => {
     switch (code) {
@@ -58,10 +64,10 @@ export function LoginPage() {
           <h1>{t('auth.heroTitle')}</h1>
           <p>{t('auth.heroText')}</p>
         </div>
-        {env.demoMode ? (
+        {env.showDemoAccounts ? (
           <div className={styles.demo}>
             <span className={styles.demoTitle}>{t('auth.demoTitle')}</span>
-            <DemoAccounts returnTo={returnTo} />
+            <DemoAccounts onPick={pickDemo} />
             <span className={styles.demoNote}>
               {t('auth.demoNote')} · {t('auth.blockedHint')}
             </span>
@@ -90,29 +96,41 @@ export function LoginPage() {
             <h2>{t('auth.title')}</h2>
             <p>{t('auth.subtitle')}</p>
           </div>
-          {(state.loggedOut || params.has('logged_out')) && (
-            <Alert type="success" showIcon message={t('auth.loggedOut')} />
-          )}
-          {error === 'session_expired' && (
-            <Alert type="warning" showIcon message={t('auth.sessionExpired')} />
-          )}
-          {error && error !== 'session_expired' && (
-            <Alert type="error" showIcon message={loginErrorText(error)} />
-          )}
-          <Button
-            type="primary"
-            size="large"
-            block
-            icon={<LockKeyhole size={18} aria-hidden />}
-            style={{ height: 48 }}
-            onClick={() => sessionApi.login(returnTo)}
-            disabled={env.demoMode}
-          >
-            {t('auth.signInSso')}
-          </Button>
+          <LoginForm
+            form={form}
+            returnTo={returnTo}
+            notice={
+              <>
+                {(state.loggedOut || params.has('logged_out')) && (
+                  <Alert
+                    type="success"
+                    showIcon
+                    message={t('auth.loggedOut')}
+                    style={{ marginBottom: 20 }}
+                  />
+                )}
+                {error === 'session_expired' && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message={t('auth.sessionExpired')}
+                    style={{ marginBottom: 20 }}
+                  />
+                )}
+                {error && error !== 'session_expired' && (
+                  <Alert
+                    type="error"
+                    showIcon
+                    message={loginErrorText(error)}
+                    style={{ marginBottom: 20 }}
+                  />
+                )}
+              </>
+            }
+          />
           <div className={styles.note}>
             <ShieldCheck size={18} aria-hidden />
-            <span>{t('auth.ssoNote')}</span>
+            <span>{t('auth.passwordNote')}</span>
           </div>
         </div>
       </section>

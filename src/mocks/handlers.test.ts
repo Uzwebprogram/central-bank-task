@@ -3,7 +3,7 @@ import { getData, getPage, isApiError, send, setCsrfToken } from '@/shared/api';
 import { resetMockDb } from './handlers';
 
 async function login(email: string) {
-  const { data } = await send<{ csrfToken: string; user: { roles: string[] } }>('post', '/auth/demo-login', { email });
+  const { data } = await send<{ csrfToken: string; user: { roles: string[] } }>('post', '/auth/login', { email, password: 'Demo@2026' });
   setCsrfToken(data.csrfToken);
   return data;
 }

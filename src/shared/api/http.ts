@@ -37,7 +37,8 @@ http.interceptors.response.use(
   (error: AxiosError) => {
     const status = error.response?.status ?? 0;
     const apiError = ApiError.fromResponse(status, error.response?.data);
-    const isSessionProbe = error.config?.url?.endsWith('/auth/session');
+    const url = error.config?.url ?? '';
+    const isSessionProbe = url.endsWith('/auth/session') || url.endsWith('/auth/login');
     if (status === 401 && !isSessionProbe) unauthorizedHandler?.();
     return Promise.reject(apiError);
   },

@@ -1,2 +1,3 @@
 export { useLogout } from './model/use-logout';
-export { DemoAccounts } from './ui/DemoAccounts';
+export { DemoAccounts, DEMO_PASSWORD } from './ui/DemoAccounts';
+export { LoginForm } from './ui/LoginForm';

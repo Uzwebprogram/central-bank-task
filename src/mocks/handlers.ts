@@ -17,11 +17,13 @@ const API = '/api/v1';
 const DB_KEY = 'urm-demo-db';
 const SID_KEY = 'urm-demo-sid';
 const CSRF_TOKEN = 'demo-csrf-token';
+const DEMO_PASSWORD = 'Demo@2026';
 const SESSION_TTL = 8 * 3_600_000;
 
 const STATUS: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 400,
   UNAUTHORIZED: 401,
+  INVALID_CREDENTIALS: 401,
   SESSION_EXPIRED: 401,
   CSRF_INVALID: 403,
   FORBIDDEN: 403,
@@ -339,12 +341,12 @@ export const handlers = [
     return ok(sessionInfo(me, me.lastLoginAt) as unknown as JsonBodyType);
   }),
 
-  http.post(`${API}/auth/demo-login`, async ({ request }) => {
+  http.post(`${API}/auth/login`, async ({ request }) => {
     await delay(latency);
     const path = new URL(request.url).pathname;
-    const { email } = (await request.json()) as { email?: string };
+    const { email, password } = (await request.json()) as { email?: string; password?: string };
     const user = liveUsers().find((u) => u.email === email?.trim().toLowerCase());
-    if (!user) return fail('UNAUTHORIZED', path);
+    if (!user || password !== DEMO_PASSWORD) return fail('INVALID_CREDENTIALS', path);
     if (!user.isActive) return fail('USER_BLOCKED', path);
     const previous = user.lastLoginAt;
     user.lastLoginAt = new Date().toISOString();
