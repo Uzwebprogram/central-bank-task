@@ -2,6 +2,7 @@ import { Segmented, Switch } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useThemeStore, type RadiusSize } from '@/entities/theme';
 import { ModeCards } from './ModeCards';
+import { NavPositionCards } from './NavPositionCards';
 import { PrimaryColorPicker } from './PrimaryColorPicker';
 import styles from './theme.module.css';
 
@@ -18,6 +19,10 @@ export function AppearanceSettings() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span className={styles.rowTitle}>{t('settings.primary')}</span>
         <PrimaryColorPicker large />
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <span className={styles.rowTitle}>{t('settings.navPosition')}</span>
+        <NavPositionCards />
       </div>
       <div className={styles.row}>
         <div>

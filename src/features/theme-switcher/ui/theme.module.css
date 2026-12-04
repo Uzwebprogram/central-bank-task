@@ -116,3 +116,96 @@
     grid-template-columns: 1fr;
   }
 }
+
+.navPositions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.navPreview {
+  display: flex;
+  height: 54px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.navPreviewBar {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: linear-gradient(170deg, var(--p), var(--pd));
+  flex: none;
+}
+
+.navPreviewBar i {
+  display: block;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.navPreviewMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+}
+
+.navPreviewMain .previewLine {
+  background: var(--line);
+}
+
+.navPreview_left,
+.navPreview_right {
+  flex-direction: row;
+}
+
+.navPreview_right {
+  flex-direction: row-reverse;
+}
+
+.navPreview_left .navPreviewBar,
+.navPreview_right .navPreviewBar {
+  width: 22%;
+  flex-direction: column;
+}
+
+.navPreview_left .navPreviewBar i,
+.navPreview_right .navPreviewBar i {
+  height: 5px;
+}
+
+.navPreview_top,
+.navPreview_bottom {
+  flex-direction: column;
+}
+
+.navPreview_bottom {
+  flex-direction: column-reverse;
+}
+
+.navPreview_top .navPreviewBar,
+.navPreview_bottom .navPreviewBar {
+  height: 15px;
+  padding: 4px 6px;
+}
+
+.navPreview_top .navPreviewBar i,
+.navPreview_bottom .navPreviewBar i {
+  width: 12px;
+}
+
+.navPreview_bottom .navPreviewBar {
+  justify-content: center;
+  margin: 0 18% 4px;
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .navPositions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -259,6 +259,8 @@ export const uz = {
     radius: 'Burchaklar yumaloqligi',
     radiusHint: '4 / 10 / 16 px',
     radiusSizes: { s: 'Kichik', m: "O'rta", l: 'Katta' },
+    navPosition: 'Menyu joylashuvi',
+    navPositions: { left: 'Chapda', right: "O'ngda", top: 'Tepada', bottom: 'Pastda' },
     menuOrder: 'Menyu tartibi',
     menuOrderHint: "Bandni sichqoncha bilan surib yoki strelkalar bilan joyini o'zgartiring. Tartib brauzerda saqlanadi.",
     moveUp: 'Yuqoriga',
