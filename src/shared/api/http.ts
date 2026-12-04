@@ -42,7 +42,9 @@ http.interceptors.response.use(
   (error: AxiosError) => {
     const status = error.response?.status ?? 0;
     const apiError = ApiError.fromResponse(status, error.response?.data);
-    const isSessionProbe = error.config?.url?.endsWith('/auth/session');
+    // a 401 from the session probe or the login form is an answer, not an expired session
+    const url = error.config?.url ?? '';
+    const isSessionProbe = url.endsWith('/auth/session') || url.endsWith('/auth/login');
     if (status === 401 && !isSessionProbe) unauthorizedHandler?.();
     return Promise.reject(apiError);
   },
