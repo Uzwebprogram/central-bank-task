@@ -1,7 +1,7 @@
 import { Segmented, Select, Table, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MonthlyChart } from '@/widgets/monthly-chart';
+import { ReportCharts } from '@/widgets/report-charts';
 import { REPORT_TYPES, useReports, useReportSummary, type Report, type ReportType } from '@/entities/report';
 import { formatDate, formatMillions } from '@/shared/lib';
 import { Card, PageHeader, Pill } from '@/shared/ui';
@@ -57,7 +57,7 @@ export function ReportsPage() {
           />
         }
       />
-      <MonthlyChart summary={summary.data} loading={summary.isLoading} currentMonth={year === now.getFullYear() ? now.getMonth() + 1 : undefined} />
+      <ReportCharts summary={summary.data} loading={summary.isLoading} currentMonth={year === now.getFullYear() ? now.getMonth() + 1 : undefined} />
       <Card flush>
         <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div>
