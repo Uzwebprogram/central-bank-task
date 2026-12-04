@@ -56,8 +56,12 @@ their `index.ts`. ESLint (`eslint-plugin-boundaries`) enforces both rules.
 nvm use            # Node 22
 corepack enable
 pnpm install
-pnpm dev           # http://localhost:5173, /api is proxied to http://localhost:3000
+pnpm dev           # http://localhost:5173
+                   # /api -> http://localhost:3000 (API), /auth -> http://localhost:8081 (Keycloak)
 ```
+
+The full stack (Keycloak, API, nginx) can also be started with docker compose
+from the backend repository; it builds this app into the nginx image.
 
 Without the backend running, start the demo mode with the in-browser mock API:
 

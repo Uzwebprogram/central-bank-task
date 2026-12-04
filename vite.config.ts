@@ -11,7 +11,16 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: process.env.VITE_PROXY_TARGET ?? 'http://localhost', changeOrigin: false },
+      '/api': {
+        target: process.env.API_TARGET ?? 'http://localhost:3000',
+        changeOrigin: false,
+        xfwd: true,
+      },
+      '/auth': {
+        target: process.env.KEYCLOAK_TARGET ?? 'http://localhost:8081',
+        changeOrigin: false,
+        xfwd: true,
+      },
     },
   },
   build: {
