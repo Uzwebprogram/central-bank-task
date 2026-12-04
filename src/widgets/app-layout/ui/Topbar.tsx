@@ -1,0 +1,79 @@
+import { Dropdown, Popover } from 'antd';
+import { Bell, ChevronRight, LogOut, Menu, Palette, Settings } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { useLogout } from '@/features/auth';
+import { LanguageMenu } from '@/features/language-switcher';
+import { ThemeQuickPanel } from '@/features/theme-switcher';
+import { useSession } from '@/entities/session';
+import { UserAvatar } from '@/entities/user';
+import { paths } from '@/shared/config';
+import styles from './layout.module.css';
+
+export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const logout = useLogout();
+  const { user } = useSession();
+  const [themeOpen, setThemeOpen] = useState(false);
+
+  if (!user) return null;
+
+  return (
+    <header className={styles.topbar}>
+      <button type="button" className={`${styles.iconButton} ${styles.burger}`} onClick={onOpenMenu} aria-label={t('nav.openMenu')}>
+        <Menu size={18} />
+      </button>
+      <nav className={styles.crumbs} aria-label="breadcrumb">
+        <span>{t('nav.home')}</span>
+        {crumb && (
+          <>
+            <ChevronRight size={13} aria-hidden />
+            <b>{crumb}</b>
+          </>
+        )}
+      </nav>
+      <LanguageMenu />
+      <button type="button" className={styles.iconButton} aria-label={t('nav.notifications')}>
+        <Bell size={18} />
+      </button>
+      <Popover
+        trigger="click"
+        placement="bottomRight"
+        open={themeOpen}
+        onOpenChange={setThemeOpen}
+        content={<ThemeQuickPanel onNavigate={() => setThemeOpen(false)} />}
+      >
+        <button type="button" className={styles.iconButton} aria-label={t('nav.themeButton')}>
+          <Palette size={18} />
+        </button>
+      </Popover>
+      <Dropdown
+        trigger={['click']}
+        placement="bottomRight"
+        menu={{
+          items: [
+            { key: 'settings', icon: <Settings size={16} />, label: t('nav.profileSettings') },
+            { type: 'divider' },
+            { key: 'logout', icon: <LogOut size={16} />, label: t('nav.logout'), danger: true },
+          ],
+          onClick: ({ key }) => {
+            if (key === 'settings') navigate(paths.settings);
+            if (key === 'logout') void logout();
+          },
+        }}
+      >
+        <button type="button" className={styles.profile} aria-label={t('nav.profileMenu')}>
+          <UserAvatar firstName={user.firstName} lastName={user.lastName} />
+          <span className={styles.profileText}>
+            <span className={styles.profileName}>
+              {user.firstName} {user.lastName}
+            </span>
+            <span className={styles.profileEmail}>{user.email}</span>
+          </span>
+        </button>
+      </Dropdown>
+    </header>
+  );
+}

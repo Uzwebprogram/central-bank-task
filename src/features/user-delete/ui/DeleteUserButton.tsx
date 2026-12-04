@@ -1,0 +1,47 @@
+import { App, Button, Tooltip } from 'antd';
+import { Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useSession } from '@/entities/session';
+import { useDeleteUser, type User } from '@/entities/user';
+import { errorMessage } from '@/shared/api';
+
+export function DeleteUserButton({ user }: { user: User }) {
+  const { t } = useTranslation();
+  const { modal, message } = App.useApp();
+  const { user: me } = useSession();
+  const mutation = useDeleteUser();
+  const isSelf = me?.id === user.id;
+  const name = `${user.firstName} ${user.lastName}`;
+  const reason = isSelf ? t('users.cannotDeleteSelf') : user.isSystem ? t('users.cannotDeleteSystem') : t('common.delete');
+
+  const confirm = () => {
+    modal.confirm({
+      title: t('users.deleteTitle', { name }),
+      content: t('users.deleteText'),
+      icon: null,
+      okText: t('users.deleteConfirm'),
+      okButtonProps: { danger: true },
+      cancelText: t('common.cancel'),
+      centered: true,
+      onOk: () =>
+        mutation.mutateAsync(user, {
+          onSuccess: () => message.success(t('users.deleted', { name })),
+          onError: (error) => message.error(errorMessage(error)),
+        }),
+    });
+  };
+
+  return (
+    <Tooltip title={reason}>
+      <Button
+        type="text"
+        shape="circle"
+        danger
+        disabled={isSelf || user.isSystem}
+        icon={<Trash2 size={17} aria-hidden />}
+        onClick={confirm}
+        aria-label={`${t('common.delete')}: ${name}`}
+      />
+    </Tooltip>
+  );
+}
