@@ -1,6 +1,6 @@
 import { App, Button, Form, Input, Skeleton } from 'antd';
 import { KeyRound } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBlocker } from 'react-router-dom';
 import { useRoles } from '@/entities/role';
@@ -43,9 +43,10 @@ export function UserForm({ user, isSelf = false, onDone, onCancel, renderActions
   const isEdit = Boolean(user);
   const pending = create.isPending || update.isPending;
 
+  const savedRef = useRef(false);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && !saved && currentLocation.pathname !== nextLocation.pathname,
+      dirty && !savedRef.current && currentLocation.pathname !== nextLocation.pathname,
   );
 
   useEffect(() => {
@@ -83,6 +84,7 @@ export function UserForm({ user, isSelf = false, onDone, onCancel, renderActions
             ...(isSelf ? {} : { roleIds: values.roleIds }),
           })
         : await create.mutateAsync({ ...base, password: values.password, roleIds: values.roleIds });
+      savedRef.current = true;
       setSaved(true);
       message.success(
         isEdit
