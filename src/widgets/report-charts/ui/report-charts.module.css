@@ -1,0 +1,200 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.card {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sub {
+  font-size: 12.5px;
+  color: var(--fg2);
+  margin-top: 3px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--fg2);
+}
+
+.legend span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.legend i,
+.quarterList i,
+.tooltipRow i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.plot {
+  width: 100%;
+  min-width: 0;
+}
+
+/* recharts focus outline on click */
+.plot :global(.recharts-wrapper),
+.donut :global(.recharts-wrapper),
+.plot :global(svg),
+.donut :global(svg) {
+  outline: none;
+}
+
+.donut {
+  position: relative;
+  height: 210px;
+  margin: 4px 0 10px;
+}
+
+.donutCentre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.donutCentre span {
+  font-size: 12px;
+  color: var(--fg2);
+}
+
+.donutCentre b {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.donutCentre small {
+  font-size: 12px;
+  color: var(--fg2);
+}
+
+.quarterList {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.quarterList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r);
+  background: var(--hov);
+  font-size: 12.5px;
+  color: var(--fg2);
+  cursor: default;
+  transition: background 0.15s ease;
+}
+
+.quarterList li b {
+  margin-left: auto;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.quarterList .quarterActive {
+  background: var(--p50);
+}
+
+.stats {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats span {
+  font-size: 12px;
+  color: var(--fg2);
+}
+
+.stats b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tooltip {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.45);
+  min-width: 170px;
+}
+
+.tooltipTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg2);
+  margin-bottom: 6px;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--fg2);
+}
+
+.tooltipRow b {
+  margin-left: auto;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 18px 16px;
+  }
+}
