@@ -2,11 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "VITE_DEMO_MODE=true pnpm build",
+  "buildCommand": "VITE_SHOW_DEMO_ACCOUNTS=true pnpm build",
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|mockServiceWorker\\.js|favicon\\.svg).*)",
+      "source": "/api/:path*",
+      "destination": "https://api-production-e5ef9f48.up.railway.app/api/:path*"
+    },
+    {
+      "source": "/((?!api/|assets/|favicon\\.svg).*)",
       "destination": "/index.html"
     }
   ],
