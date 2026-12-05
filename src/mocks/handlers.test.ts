@@ -3,7 +3,11 @@ import { getData, getPage, isApiError, send, setCsrfToken } from '@/shared/api';
 import { resetMockDb } from './handlers';
 
 async function login(email: string) {
-  const { data } = await send<{ csrfToken: string; user: { roles: string[] } }>('post', '/auth/login', { email, password: 'Demo@2026' });
+  const { data } = await send<{ csrfToken: string; user: { roles: string[] } }>(
+    'post',
+    '/auth/login',
+    { email, password: 'Demo@2026' },
+  );
   setCsrfToken(data.csrfToken);
   return data;
 }
@@ -42,12 +46,23 @@ describe('mock api', () => {
   it('validates new users and returns field errors', async () => {
     await login('admin@bank.uz');
     try {
-      await send('post', '/users', { firstName: 'A', lastName: 'Valiyev', email: 'bad', password: 'weak', roleIds: [] });
+      await send('post', '/users', {
+        firstName: 'A',
+        lastName: 'Valiyev',
+        email: 'bad',
+        password: 'weak',
+        roleIds: [],
+      });
       expect.unreachable();
     } catch (error) {
       if (!isApiError(error)) throw error;
       expect(error.code).toBe('VALIDATION_ERROR');
-      expect(error.details?.map((d) => d.field).sort()).toEqual(['email', 'firstName', 'password', 'roleIds']);
+      expect(error.details?.map((d) => d.field).sort()).toEqual([
+        'email',
+        'firstName',
+        'password',
+        'roleIds',
+      ]);
     }
   });
 
@@ -74,9 +89,42 @@ describe('mock api', () => {
 
   it('creates a user and rejects a duplicate email', async () => {
     await login('admin@bank.uz');
-    const body = { firstName: "O'tkir", lastName: 'Abdullayev', email: 'otkir.a@bank.uz', password: 'Kz7!mPq2xR4t', roleIds: [2] };
+    const body = {
+      firstName: "O'tkir",
+      lastName: 'Abdullayev',
+      email: 'otkir.a@bank.uz',
+      password: 'Kz7!mPq2xR4t',
+      roleIds: [2],
+    };
     const { data } = await send<{ email: string }>('post', '/users', body);
     expect(data.email).toBe('otkir.a@bank.uz');
     expect(await errorCode(send('post', '/users', body))).toBe('EMAIL_TAKEN');
+  });
+});
+
+describe('mock api request log', () => {
+  it('logs writes with the password hidden and skips reading the log itself', async () => {
+    resetMockDb();
+    await login('admin@bank.uz');
+    const users = await getPage<{ id: string }>('/users', { page: 1, limit: 1 });
+    await send('patch', `/users/${users.items[0]!.id}`, {
+      lastName: 'Test',
+      password: 'Secret#2026x',
+    });
+    const logs = await getPage<{
+      method: string;
+      body: Record<string, unknown> | null;
+      user: { email: string } | null;
+    }>('/api-logs', {
+      page: 1,
+      limit: 100,
+      writesOnly: 'true',
+    });
+    expect(logs.items[0]).toMatchObject({
+      method: 'PATCH',
+      user: { email: 'admin@bank.uz' },
+      body: { lastName: 'Test', password: '[hidden]' },
+    });
+    expect(logs.items.every((l) => l.method !== 'GET')).toBe(true);
   });
 });

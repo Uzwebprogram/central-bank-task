@@ -18,6 +18,9 @@ const PaymentsPage = lazy(() =>
 );
 const ReportsPage = lazy(() => import('@/pages/reports').then((m) => ({ default: m.ReportsPage })));
 const AuditPage = lazy(() => import('@/pages/audit').then((m) => ({ default: m.AuditPage })));
+const ApiLogsPage = lazy(() =>
+  import('@/pages/api-logs').then((m) => ({ default: m.ApiLogsPage })),
+);
 const SettingsPage = lazy(() =>
   import('@/pages/settings').then((m) => ({ default: m.SettingsPage })),
 );
@@ -51,6 +54,7 @@ export const router = createBrowserRouter([
                   { path: paths.userCreate, element: <UserFormPage /> },
                   { path: paths.userEdit(), element: <UserFormPage /> },
                   { path: paths.audit, element: <AuditPage /> },
+                  { path: paths.apiLogs, element: <ApiLogsPage /> },
                 ],
               },
               {

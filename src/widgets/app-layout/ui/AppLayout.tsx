@@ -11,12 +11,13 @@ import { Topbar } from './Topbar';
 
 const CRUMB_KEYS: [
   string,
-  'users' | 'payments' | 'reports' | 'audit' | 'settings' | 'forbidden',
+  'users' | 'payments' | 'reports' | 'audit' | 'apiLogs' | 'settings' | 'forbidden',
 ][] = [
   [paths.users, 'users'],
   [paths.payments, 'payments'],
   [paths.reports, 'reports'],
   [paths.audit, 'audit'],
+  [paths.apiLogs, 'apiLogs'],
   [paths.settings, 'settings'],
   [paths.forbidden, 'forbidden'],
 ];

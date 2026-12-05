@@ -54,6 +54,21 @@ export interface MockAudit {
   createdAt: string;
 }
 
+export interface MockApiLog {
+  id: string;
+  user: { id: string; name: string; email: string } | null;
+  method: string;
+  path: string;
+  statusCode: number;
+  durationMs: number;
+  ip: string | null;
+  userAgent: string | null;
+  requestId: string | null;
+  query: Record<string, unknown>;
+  body: unknown;
+  createdAt: string;
+}
+
 export interface MockSession {
   id: string;
   userId: string;
@@ -256,11 +271,56 @@ function buildAudit(users: MockUser[], now: number): MockAudit[] {
   }));
 }
 
+const DESKTOP_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36';
+
+function buildApiLogs(users: MockUser[], now: number): MockApiLog[] {
+  const who = (u: MockUser) => ({ id: u.id, name: `${u.firstName} ${u.lastName}`, email: u.email });
+  const admin = users[0]!;
+  const rows: Array<[MockUser | null, string, string, number, unknown, number]> = [
+    [admin, 'GET', '/api/v1/users', 200, null, 0.01],
+    [admin, 'PATCH', `/api/v1/users/${users[3]!.id}`, 200, { roleIds: [3] }, 0.6],
+    [users[1]!, 'GET', '/api/v1/payments', 200, null, 1],
+    [null, 'POST', '/api/v1/auth/login', 401, { email: users[2]!.email, password: '[hidden]' }, 2],
+    [users[1]!, 'GET', '/api/v1/users', 403, null, 3],
+    [admin, 'PATCH', `/api/v1/users/${users[8]!.id}/status`, 200, { isActive: false }, 16],
+    [
+      admin,
+      'POST',
+      '/api/v1/users',
+      201,
+      {
+        firstName: users[12]!.firstName,
+        lastName: users[12]!.lastName,
+        email: users[12]!.email,
+        password: '[hidden]',
+        roleIds: [2],
+      },
+      20,
+    ],
+  ];
+  return rows.map(([user, method, path, statusCode, body, daysAgo], i) => ({
+    id: uuid(9500 + i),
+    user: user ? who(user) : null,
+    method,
+    path,
+    statusCode,
+    durationMs: 12 + ((i * 37) % 90),
+    ip: i % 2 ? '10.20.1.15' : '192.168.1.24',
+    userAgent: DESKTOP_UA,
+    requestId: uuid(9600 + i),
+    query: {},
+    body,
+    createdAt: new Date(now - daysAgo * DAY).toISOString(),
+  }));
+}
+
 export interface MockDb {
   users: MockUser[];
   payments: MockPayment[];
   reports: MockReport[];
   audit: MockAudit[];
+  apiLogs: MockApiLog[];
   sessions: MockSession[];
   currentSessionId: string | null;
   seq: number;
@@ -273,6 +333,7 @@ export function createDb(now = new Date()): MockDb {
     payments: buildPayments(now.getTime()),
     reports: buildReports(now),
     audit: buildAudit(users, now.getTime()),
+    apiLogs: buildApiLogs(users, now.getTime()),
     sessions: [],
     currentSessionId: null,
     seq: 100,

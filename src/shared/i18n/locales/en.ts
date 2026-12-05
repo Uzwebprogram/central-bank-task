@@ -36,6 +36,7 @@ export const en: Messages = {
     payments: 'Payments',
     reports: 'Reports',
     audit: 'Audit log',
+    apiLogs: 'API log',
     settings: 'Settings',
     forbidden: 'No access',
     notFound: 'Not found',
@@ -52,13 +53,18 @@ export const en: Messages = {
     language: 'Language',
   },
   roles: {
-    ADMIN: { name: 'Administrator', description: 'Manages users and roles. Granted only via seed, cannot be assigned through the API.' },
+    ADMIN: {
+      name: 'Administrator',
+      description:
+        'Manages users and roles. Granted only via seed, cannot be assigned through the API.',
+    },
     PAYMENT: { name: 'Payments', description: 'Sees the payments page, filters and totals.' },
     REPORTS: { name: 'Reports', description: 'Sees the monthly chart and the list of reports.' },
   },
   auth: {
     heroTitle: 'Users and roles in one secure panel',
-    heroText: 'Every employee sees only the sections their role allows. Protection lives on the backend, the UI only controls what is shown.',
+    heroText:
+      'Every employee sees only the sections their role allows. Protection lives on the backend, the UI only controls what is shown.',
     title: 'Sign in',
     subtitle: 'Use your work account',
     email: 'Email',
@@ -69,7 +75,8 @@ export const en: Messages = {
     emailInvalid: 'Invalid email format',
     passwordRequired: 'Enter your password',
     signIn: 'Sign in',
-    passwordNote: 'Your password is checked only by the protected identity server (Keycloak). The browser never sees tokens, the session lives in an httpOnly cookie.',
+    passwordNote:
+      'Your password is checked only by the protected identity server (Keycloak). The browser never sees tokens, the session lives in an httpOnly cookie.',
     demoTitle: 'Demo accounts: click to fill the form and sign in',
     demoNote: 'Password for every demo account: Demo@2026',
     blockedHint: 'Blocked account: jasur.m@bank.uz',
@@ -106,6 +113,7 @@ export const en: Messages = {
       payments: 'Demo payments, stats and filters',
       reports: 'Monthly chart and reports table',
       audit: 'Who changed what and when',
+      apiLogs: 'Who called which API, from where, and what they sent',
     },
   },
   users: {
@@ -135,7 +143,8 @@ export const en: Messages = {
     blocked: '{{name}} was blocked',
     activated: '{{name}} was activated',
     deleteTitle: 'Delete “{{name}}”?',
-    deleteText: 'The user will not be able to sign in and all their active sessions will be closed. This action is written to the audit log.',
+    deleteText:
+      'The user will not be able to sign in and all their active sessions will be closed. This action is written to the audit log.',
     deleteConfirm: 'Yes, delete',
     deleted: '{{name}} was deleted',
     csvReady: 'CSV file downloaded',
@@ -147,7 +156,8 @@ export const en: Messages = {
     editSubtitle: '{{email}} · leave the password empty to keep it',
     unsaved: 'Unsaved changes',
     personal: 'Personal details',
-    personalHint: "First and last name: Latin or Cyrillic letters, apostrophe (O'tkir) and hyphen (Abdul-Aziz), 2–50 characters",
+    personalHint:
+      "First and last name: Latin or Cyrillic letters, apostrophe (O'tkir) and hyphen (Abdul-Aziz), 2–50 characters",
     firstName: 'First name',
     lastName: 'Last name',
     email: 'Email',
@@ -185,7 +195,8 @@ export const en: Messages = {
     emailRequired: 'Enter the email',
     emailPattern: 'Invalid email format. Example: example@gmail.com',
     passwordRequired: 'Enter the password',
-    passwordPattern: 'Password needs at least 8 characters, 1 uppercase letter and 1 special character',
+    passwordPattern:
+      'Password needs at least 8 characters, 1 uppercase letter and 1 special character',
     rolesRequired: 'Pick at least one role',
   },
   payments: {
@@ -255,6 +266,31 @@ export const en: Messages = {
       'auth.sessions_revoked': 'closed other sessions',
     },
   },
+  apiLogs: {
+    title: 'API log',
+    subtitle: 'Every request: who, from which IP and browser, which API and what was sent',
+    colTime: 'Time',
+    colUser: 'User',
+    colEndpoint: 'API',
+    colStatus: 'Result',
+    colIp: 'IP address',
+    colDuration: 'Duration',
+    ms: '{{count}} ms',
+    anonymous: 'Not signed in',
+    allRequests: 'All requests',
+    writesOnly: 'Changes only',
+    method: 'Method',
+    allMethods: 'All methods',
+    allStatuses: 'All results',
+    statuses: { '2xx': 'Succeeded (2xx)', '4xx': 'Rejected (4xx)', '5xx': 'Server error (5xx)' },
+    searchPlaceholder: 'User, email, API path or IP',
+    empty: 'No requests yet',
+    body: 'Sent data (the change)',
+    noBody: 'Nothing was sent (read request)',
+    query: 'Query parameters',
+    userAgent: 'Browser / device',
+    requestId: 'Request ID',
+  },
   settings: {
     title: 'Settings',
     subtitle: 'Changes apply right away and are saved in the browser',
@@ -292,7 +328,8 @@ export const en: Messages = {
   },
   errors: {
     forbiddenTitle: "You don't have access to this page",
-    forbiddenText: 'This page requires the <b>{{roles}}</b> role. Ask an administrator to grant it.',
+    forbiddenText:
+      'This page requires the <b>{{roles}}</b> role. Ask an administrator to grant it.',
     forbiddenGeneric: 'Ask an administrator to grant you the required role.',
     notFoundTitle: 'Page not found',
     notFoundText: "The page you're looking for doesn't exist or has moved.",

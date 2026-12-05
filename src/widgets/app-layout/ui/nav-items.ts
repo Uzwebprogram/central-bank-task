@@ -1,4 +1,5 @@
 import {
+  Activity,
   ClipboardList,
   CreditCard,
   LayoutDashboard,
@@ -11,7 +12,7 @@ import { paths } from '@/shared/config';
 import type { RoleCode } from '@/shared/contracts';
 
 export interface NavItem {
-  key: 'home' | 'users' | 'payments' | 'reports' | 'audit' | 'settings';
+  key: 'home' | 'users' | 'payments' | 'reports' | 'audit' | 'apiLogs' | 'settings';
   to: string;
   icon: LucideIcon;
   role?: RoleCode;
@@ -23,6 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'payments', to: paths.payments, icon: CreditCard, role: 'PAYMENT' },
   { key: 'reports', to: paths.reports, icon: LineChart, role: 'REPORTS' },
   { key: 'audit', to: paths.audit, icon: ClipboardList, role: 'ADMIN' },
+  { key: 'apiLogs', to: paths.apiLogs, icon: Activity, role: 'ADMIN' },
   { key: 'settings', to: paths.settings, icon: Settings },
 ];
 

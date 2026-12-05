@@ -197,6 +197,45 @@ function currentUser(): MockUser | null {
   return user;
 }
 
+const SECRET_KEY = /pass(word)?|token|secret|cookie|authorization|csrf/i;
+
+function maskSecrets(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(maskSecrets);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, SECRET_KEY.test(k) ? '[hidden]' : maskSecrets(v)]),
+    );
+  }
+  return value;
+}
+
+function logRequest(
+  me: MockUser | null,
+  method: string,
+  url: URL,
+  statusCode: number,
+  body: unknown,
+  durationMs: number,
+) {
+  if (method === 'GET' && url.pathname.startsWith(`${API}/api-logs`)) return;
+  db.apiLogs ??= [];
+  db.apiLogs.unshift({
+    id: nextId(db),
+    user: me ? { id: me.id, name: fullName(me), email: me.email } : null,
+    method,
+    path: url.pathname,
+    statusCode,
+    durationMs,
+    ip: '127.0.0.1',
+    userAgent: typeof navigator === 'undefined' ? null : navigator.userAgent,
+    requestId: null,
+    query: Object.fromEntries(url.searchParams),
+    body: body === null ? null : maskSecrets(body),
+    createdAt: new Date().toISOString(),
+  });
+  db.apiLogs.length = Math.min(db.apiLogs.length, 500);
+}
+
 type Guarded = (ctx: {
   me: MockUser;
   request: Request;
@@ -213,16 +252,27 @@ function guard(roles: RoleCode[] | null, handler: Guarded) {
     params: Record<string, string | readonly string[] | undefined>;
   }) => {
     await delay(latency);
+    const started = Date.now();
     const url = new URL(request.url);
+    const body =
+      request.method === 'GET'
+        ? null
+        : await request
+            .clone()
+            .json()
+            .catch(() => null);
     const me = currentUser();
-    if (!me) return fail('UNAUTHORIZED', url.pathname);
+    const respond = (response: Response) => {
+      logRequest(me, request.method, url, response.status, body, Date.now() - started);
+      persist();
+      return response;
+    };
+    if (!me) return respond(fail('UNAUTHORIZED', url.pathname));
     if (request.method !== 'GET' && request.headers.get(CSRF_HEADER) !== CSRF_TOKEN) {
-      return fail('CSRF_INVALID', url.pathname);
+      return respond(fail('CSRF_INVALID', url.pathname));
     }
-    if (roles && !hasAnyRole(roleCodes(me), roles)) return fail('FORBIDDEN', url.pathname);
-    const response = await handler({ me, request, params, url });
-    persist();
-    return response;
+    if (roles && !hasAnyRole(roleCodes(me), roles)) return respond(fail('FORBIDDEN', url.pathname));
+    return respond(await handler({ me, request, params, url }));
   };
 }
 
@@ -611,6 +661,30 @@ export const handlers = [
     `${API}/audit-logs`,
     guard(['ADMIN'], ({ url }) => {
       const { data, meta } = paginate(db.audit, url);
+      return ok(data as unknown as JsonBodyType, { meta });
+    }),
+  ),
+
+  http.get(
+    `${API}/api-logs`,
+    guard(['ADMIN'], ({ url }) => {
+      const q = url.searchParams;
+      const search = q.get('search')?.toLowerCase();
+      const from = q.get('from');
+      const to = q.get('to');
+      const list = (db.apiLogs ?? []).filter(
+        (l) =>
+          (!q.get('method') || l.method === q.get('method')) &&
+          (q.get('writesOnly') !== 'true' || l.method !== 'GET') &&
+          (!q.get('status') || String(l.statusCode)[0] === q.get('status')![0]) &&
+          (!from || l.createdAt.slice(0, 10) >= from) &&
+          (!to || l.createdAt.slice(0, 10) <= to) &&
+          (!search ||
+            [l.path, l.ip, l.user?.name, l.user?.email].some((v) =>
+              v?.toLowerCase().includes(search),
+            )),
+      );
+      const { data, meta } = paginate(list, url);
       return ok(data as unknown as JsonBodyType, { meta });
     }),
   ),
