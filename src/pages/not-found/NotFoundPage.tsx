@@ -9,7 +9,7 @@ export function NotFoundPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <div style={{ minHeight: '100vh', padding: 24, display: 'flex' }}>
+    <div style={{ height: '100%', overflowY: 'auto', padding: 24, display: 'flex' }}>
       <ErrorScreen
         code="404"
         icon={Compass}

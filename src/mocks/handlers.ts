@@ -617,6 +617,31 @@ export const handlers = [
   ),
 
   http.get(
+    `${API}/payments/daily`,
+    guard(['PAYMENT'], ({ url }) => {
+      const days = Number(url.searchParams.get('days') ?? 30);
+      if (!Number.isInteger(days) || days < 7 || days > 90) {
+        return fail('VALIDATION_ERROR', url.pathname);
+      }
+      const dayOf = (time: number) => new Date(time + 5 * 3_600_000).toISOString().slice(0, 10);
+      const today = Date.now();
+      return ok(
+        Array.from({ length: days }, (_, i) => {
+          const date = dayOf(today - (days - 1 - i) * 86_400_000);
+          const list = db.payments.filter((p) => dayOf(Date.parse(p.createdAt)) === date);
+          const success = list.filter((p) => p.status === 'SUCCESS');
+          return {
+            date,
+            count: list.length,
+            success: success.length,
+            amount: success.reduce((sum, p) => sum + p.amount, 0),
+          };
+        }),
+      );
+    }),
+  ),
+
+  http.get(
     `${API}/payments`,
     guard(['PAYMENT'], ({ url }) => {
       const { data, meta } = paginate(filterPayments(url), url);
@@ -662,6 +687,43 @@ export const handlers = [
     guard(['ADMIN'], ({ url }) => {
       const { data, meta } = paginate(db.audit, url);
       return ok(data as unknown as JsonBodyType, { meta });
+    }),
+  ),
+
+  http.get(
+    `${API}/api-logs/stats`,
+    guard(['ADMIN'], () => {
+      const hourMs = 3_600_000;
+      const start = Math.floor(Date.now() / hourMs) * hourMs - 23 * hourMs;
+      const recent = (db.apiLogs ?? []).filter((l) => Date.parse(l.createdAt) >= start);
+      const hourly = Array.from({ length: 24 }, (_, i) => {
+        const from = start + i * hourMs;
+        const list = recent.filter((l) => {
+          const time = Date.parse(l.createdAt);
+          return time >= from && time < from + hourMs;
+        });
+        return {
+          hour: new Date(from).toISOString(),
+          total: list.length,
+          errors: list.filter((l) => l.statusCode >= 400).length,
+          avgMs: list.length
+            ? Math.round(list.reduce((sum, l) => sum + l.durationMs, 0) / list.length)
+            : 0,
+        };
+      });
+      const counts = new Map<string, { method: string; path: string; count: number }>();
+      for (const l of recent) {
+        const path = l.path.replace(
+          /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g,
+          ':id',
+        );
+        const key = `${l.method} ${path}`;
+        const row = counts.get(key) ?? { method: l.method, path, count: 0 };
+        row.count += 1;
+        counts.set(key, row);
+      }
+      const topPaths = [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 6);
+      return ok({ hourly, topPaths });
     }),
   ),
 

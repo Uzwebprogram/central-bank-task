@@ -34,3 +34,10 @@ export interface PaymentSummary {
   total: PaymentSummaryBucket;
   byStatus: Record<PaymentStatus, PaymentSummaryBucket>;
 }
+
+export interface DailyPayments {
+  date: string;
+  count: number;
+  success: number;
+  amount: number;
+}

@@ -130,7 +130,7 @@ export function ApiLogsPage() {
   return (
     <>
       <PageHeader title={t('apiLogs.title')} subtitle={t('apiLogs.subtitle')} />
-      <Card flush>
+      <Card flush fill>
         <div className={styles.bar}>
           <Segmented<'all' | 'writes'>
             size="large"
@@ -204,7 +204,8 @@ export function ApiLogsPage() {
           dataSource={list.data?.items ?? []}
           loading={list.isLoading || (list.isFetching && list.isPlaceholderData)}
           locale={{ emptyText: t('apiLogs.empty') }}
-          scroll={{ x: 820 }}
+          className="table-fill"
+          scroll={{ x: 820, y: 'none' }}
           expandable={{ expandedRowRender: (row) => <LogDetails entry={row} /> }}
           pagination={
             list.data && list.data.meta.total > 0

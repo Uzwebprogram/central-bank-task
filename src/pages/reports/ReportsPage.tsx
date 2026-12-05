@@ -90,7 +90,7 @@ export function ReportsPage() {
         loading={summary.isLoading}
         currentMonth={year === now.getFullYear() ? now.getMonth() + 1 : undefined}
       />
-      <Card flush>
+      <Card flush fill>
         <div
           style={{
             padding: '16px 18px',
@@ -130,7 +130,8 @@ export function ReportsPage() {
           dataSource={list.data?.items ?? []}
           loading={list.isLoading || (list.isFetching && list.isPlaceholderData)}
           locale={{ emptyText: t('reports.empty') }}
-          scroll={{ x: 640 }}
+          className="table-fill"
+          scroll={{ x: 640, y: 'none' }}
           pagination={
             list.data && list.data.meta.total > PAGE_SIZE
               ? {

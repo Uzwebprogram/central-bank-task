@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { getPage } from '@/shared/api';
-import type { ApiLogEntry, ApiLogFilters } from '../model/types';
+import { getData, getPage } from '@/shared/api';
+import type { ApiLogEntry, ApiLogFilters, ApiLogStats } from '../model/types';
 
 export function useApiLogs({ writesOnly, ...rest }: ApiLogFilters) {
   const params = { ...rest, writesOnly: writesOnly ? 'true' : undefined };
@@ -8,5 +8,13 @@ export function useApiLogs({ writesOnly, ...rest }: ApiLogFilters) {
     queryKey: ['api-logs', params],
     queryFn: () => getPage<ApiLogEntry>('/api-logs', params),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useApiLogStats() {
+  return useQuery({
+    queryKey: ['api-logs', 'stats'],
+    queryFn: () => getData<ApiLogStats>('/api-logs/stats'),
+    refetchInterval: 60_000,
   });
 }

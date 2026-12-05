@@ -1,0 +1,197 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.span4 {
+  grid-column: span 4;
+}
+
+.span6 {
+  grid-column: span 6;
+}
+
+.span8 {
+  grid-column: span 8;
+}
+
+.span12 {
+  grid-column: span 12;
+}
+
+.card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 12.5px;
+  color: var(--fg2);
+  margin-top: 3px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--fg2);
+}
+
+.legend span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--fg3);
+  font-size: 13px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+}
+
+.plot {
+  width: 100%;
+  min-width: 0;
+}
+
+.plot :global(.recharts-wrapper),
+.plot :global(svg) {
+  outline: none;
+}
+
+.donut {
+  position: relative;
+}
+
+.donutCentre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.donutCentre span {
+  font-size: 12px;
+  color: var(--fg2);
+}
+
+.donutCentre b {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.breakdown {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.breakdown li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r);
+  background: var(--hov);
+  font-size: 12.5px;
+  color: var(--fg2);
+}
+
+.breakdown i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.breakdown b {
+  margin-left: auto;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.breakdown small {
+  min-width: 44px;
+  text-align: right;
+  color: var(--fg3);
+  font-size: 12px;
+}
+
+.link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pt);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 1200px) {
+  .span4,
+  .span8 {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 900px) {
+  .span4,
+  .span6,
+  .span8 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 18px 16px;
+  }
+}
+
+.tableCard {
+  min-width: 0;
+}
+
+.tableHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 22px 14px;
+}

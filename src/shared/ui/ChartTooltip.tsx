@@ -1,4 +1,4 @@
-import styles from './report-charts.module.css';
+import styles from './chart-tooltip.module.css';
 
 interface Row {
   color: string;

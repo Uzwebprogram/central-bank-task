@@ -6,6 +6,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { SplashScreen } from '@/widgets/splash-screen';
 import { DEMO_PASSWORD, DemoAccounts, LoginForm } from '@/features/auth';
 import { LanguageMenu } from '@/features/language-switcher';
+import { ThemeToggle } from '@/features/theme-switcher';
 import { useSession, type Credentials } from '@/entities/session';
 import { env, paths } from '@/shared/config';
 import { LogoMark } from '@/shared/ui';
@@ -62,7 +63,10 @@ export function LoginPage() {
               <span className={styles.logoTag}>{t('common.appTagline')}</span>
             </div>
           </div>
-          <LanguageMenu variant="light" />
+          <div className={styles.tools}>
+            <LanguageMenu tone="onBrand" />
+            <ThemeToggle tone="onBrand" />
+          </div>
         </div>
         <div className={styles.hero}>
           <h1>{t('auth.heroTitle')}</h1>

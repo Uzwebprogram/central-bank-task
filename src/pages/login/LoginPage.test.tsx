@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useSessionStore } from '@/entities/session';
+import { useThemeStore } from '@/entities/theme';
 import { renderWithProviders } from '@/test/render';
 import { LoginPage } from './LoginPage';
 
@@ -45,5 +46,15 @@ describe('login page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Kirish' }));
     expect(await screen.findByText('home page')).toBeInTheDocument();
     await waitFor(() => expect(useSessionStore.getState().user?.email).toBe('admin@bank.uz'));
+  });
+
+  it('switches between light and dark right from the login screen', async () => {
+    useThemeStore.getState().reset();
+    renderWithProviders(routes, '/login');
+    expect(screen.getByRole('button', { name: "Til: O'zbekcha" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: "Qorong'i rejimga o'tish" }));
+    expect(useThemeStore.getState().mode).toBe('dark');
+    await userEvent.click(screen.getByRole('button', { name: "Yorug' rejimga o'tish" }));
+    expect(useThemeStore.getState().mode).toBe('light');
   });
 });

@@ -1,5 +1,5 @@
 import { Dropdown, Popover } from 'antd';
-import { Bell, ChevronRight, LogOut, Menu, Palette, Settings } from 'lucide-react';
+import { ChevronRight, LogOut, Menu, Palette, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { ThemeQuickPanel } from '@/features/theme-switcher';
 import { useSession } from '@/entities/session';
 import { UserAvatar } from '@/entities/user';
 import { paths } from '@/shared/config';
-import { BusyOverlay } from '@/shared/ui';
+import { BusyOverlay, IconButton } from '@/shared/ui';
 import styles from './layout.module.css';
 
 export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () => void }) {
@@ -25,14 +25,9 @@ export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () =
   return (
     <header className={styles.topbar}>
       {loggingOut && <BusyOverlay text={t('nav.loggingOut')} />}
-      <button
-        type="button"
-        className={`${styles.iconButton} ${styles.burger}`}
-        onClick={onOpenMenu}
-        aria-label={t('nav.openMenu')}
-      >
+      <IconButton className={styles.burger} onClick={onOpenMenu} aria-label={t('nav.openMenu')}>
         <Menu size={18} />
-      </button>
+      </IconButton>
       <nav className={styles.crumbs} aria-label="breadcrumb">
         <span className={crumb ? styles.crumbParent : undefined}>{t('nav.home')}</span>
         {crumb && (
@@ -43,9 +38,6 @@ export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () =
         )}
       </nav>
       <LanguageMenu />
-      <button type="button" className={styles.iconButton} aria-label={t('nav.notifications')}>
-        <Bell size={18} />
-      </button>
       <Popover
         trigger="click"
         placement="bottomRight"
@@ -53,9 +45,9 @@ export function Topbar({ crumb, onOpenMenu }: { crumb?: string; onOpenMenu: () =
         onOpenChange={setThemeOpen}
         content={<ThemeQuickPanel onNavigate={() => setThemeOpen(false)} />}
       >
-        <button type="button" className={styles.iconButton} aria-label={t('nav.themeButton')}>
+        <IconButton aria-label={t('nav.themeButton')}>
           <Palette size={18} />
-        </button>
+        </IconButton>
       </Popover>
       <Dropdown
         disabled={loggingOut}

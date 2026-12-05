@@ -11,7 +11,7 @@ const ANTD_LOCALES = { uz: uzUZ, ru: ruRU, en: enUS } as const;
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
-  const { mode, primary, compact, radius } = useThemeStore();
+  const { mode, primary, compact, radius, sidebarTone } = useThemeStore();
   const isDark = useResolvedDark(mode);
   const radiusPx = RADIUS_PX[radius];
   const accent = isDark ? readableAccent(primary, '#121B2F', 5.5) : primary;
@@ -19,6 +19,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = isDark ? 'dark' : 'light';
+    root.dataset.sidebar = sidebarTone;
     root.style.setProperty('--p', primary);
     root.style.setProperty('--pd', mix(primary, '#000000', 0.45));
     root.style.setProperty(
@@ -33,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     );
     root.style.setProperty('--r', `${radiusPx}px`);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', primary);
-  }, [accent, isDark, primary, radiusPx]);
+  }, [accent, isDark, primary, radiusPx, sidebarTone]);
 
   const config = useMemo(
     () => ({

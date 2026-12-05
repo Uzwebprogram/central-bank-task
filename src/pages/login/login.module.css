@@ -1,5 +1,8 @@
 .page {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: none;
   display: flex;
   background: var(--bg);
 }
@@ -36,6 +39,11 @@
   justify-content: space-between;
   gap: 12px;
   position: relative;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
 }
 
 .logo {
@@ -157,11 +165,6 @@
   flex: none;
   color: var(--pt);
   margin-top: 1px;
-}
-
-.mobileLang {
-  display: none;
-  align-self: flex-end;
 }
 
 @media (max-width: 992px) {

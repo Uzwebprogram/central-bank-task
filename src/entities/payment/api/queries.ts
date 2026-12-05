@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getData, getPage } from '@/shared/api';
-import type { Payment, PaymentListParams, PaymentSummary } from '../model/types';
+import type { DailyPayments, Payment, PaymentListParams, PaymentSummary } from '../model/types';
 
 type SummaryParams = Pick<PaymentListParams, 'method' | 'search' | 'from' | 'to'>;
 
@@ -8,6 +8,7 @@ export const paymentKeys = {
   all: ['payments'] as const,
   list: (params: PaymentListParams) => [...paymentKeys.all, 'list', params] as const,
   summary: (params: SummaryParams) => [...paymentKeys.all, 'summary', params] as const,
+  daily: (days: number) => [...paymentKeys.all, 'daily', days] as const,
 };
 
 export function usePayments(params: PaymentListParams) {
@@ -23,5 +24,12 @@ export function usePaymentSummary(params: SummaryParams) {
     queryKey: paymentKeys.summary(params),
     queryFn: () => getData<PaymentSummary>('/payments/summary', params),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function usePaymentsDaily(days = 30) {
+  return useQuery({
+    queryKey: paymentKeys.daily(days),
+    queryFn: () => getData<DailyPayments[]>('/payments/daily', { days }),
   });
 }

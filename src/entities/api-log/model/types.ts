@@ -26,3 +26,8 @@ export interface ApiLogFilters {
   from?: string;
   to?: string;
 }
+
+export interface ApiLogStats {
+  hourly: { hour: string; total: number; errors: number; avgMs: number }[];
+  topPaths: { method: ApiLogMethod; path: string; count: number }[];
+}

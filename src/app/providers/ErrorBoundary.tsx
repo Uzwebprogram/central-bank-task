@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   override render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div style={{ minHeight: '100vh', padding: 24, display: 'flex' }}>
+      <div style={{ height: '100%', overflowY: 'auto', padding: 24, display: 'flex' }}>
         <ErrorScreen
           code="500"
           icon={AlertTriangle}

@@ -7,3 +7,5 @@ export { Pill, type PillTone } from './Pill';
 export { StateBlock } from './StateBlock';
 export { ErrorScreen } from './ErrorScreen';
 export { BusyOverlay } from './BusyOverlay';
+export { TooltipBox } from './ChartTooltip';
+export { IconButton } from './IconButton';
