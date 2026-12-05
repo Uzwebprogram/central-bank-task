@@ -2,12 +2,13 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { UserListParams, UserSortField, UserStatusFilter } from '@/entities/user';
 import { isRoleCode } from '@/shared/contracts';
+import { PAGE_SIZES } from '@/shared/lib';
 
 const SORT_FIELDS: UserSortField[] = ['name', 'email', 'createdAt', 'lastLoginAt'];
-export const USERS_PAGE_SIZE = 10;
 
 export interface UserFilters {
   page: number;
+  pageSize: number;
   search: string;
   role: UserListParams['role'];
   status: UserStatusFilter;
@@ -21,11 +22,13 @@ export function useUserListParams() {
 
   const filters: UserFilters = useMemo(() => {
     const page = Number(searchParams.get('page'));
+    const size = Number(searchParams.get('size'));
     const role = searchParams.get('role');
     const status = searchParams.get('status');
     const sortBy = searchParams.get('sortBy') as UserSortField | null;
     return {
       page: Number.isInteger(page) && page > 0 ? page : 1,
+      pageSize: PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0]!,
       search: searchParams.get('q') ?? '',
       role: isRoleCode(role) ? role : undefined,
       status: status === 'active' || status === 'blocked' ? status : 'all',
@@ -47,6 +50,7 @@ export function useUserListParams() {
             else next.set(key, value);
           };
           set('page', String(merged.page), '1');
+          set('size', String(merged.pageSize), String(PAGE_SIZES[0]));
           set('q', merged.search.trim());
           set('role', merged.role);
           set('status', merged.status, 'all');
@@ -64,7 +68,7 @@ export function useUserListParams() {
 
   const apiParams: UserListParams = {
     page: filters.page,
-    limit: USERS_PAGE_SIZE,
+    limit: filters.pageSize,
     search: filters.search.trim() || undefined,
     role: filters.role,
     status: filters.status === 'all' ? undefined : filters.status,

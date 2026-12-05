@@ -18,7 +18,9 @@ export function formatMoney(amount: number): string {
 
 /** 2873400000 → "2 873,4 mln" */
 export function formatMillions(amount: number): string {
-  const value = numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(amount / 1_000_000);
+  const value = numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    amount / 1_000_000,
+  );
   return `${value} ${i18n.t('common.mln')}`;
 }
 
