@@ -34,6 +34,7 @@ export const uz = {
     payments: "To'lovlar",
     reports: 'Hisobotlar',
     audit: 'Audit jurnali',
+    apiLogs: 'API jurnali',
     settings: 'Sozlamalar',
     forbidden: "Ruxsat yo'q",
     notFound: 'Topilmadi',
@@ -50,13 +51,24 @@ export const uz = {
     language: 'Til',
   },
   roles: {
-    ADMIN: { name: 'Administrator', description: "Foydalanuvchilar va rollarni boshqaradi. Faqat seed orqali beriladi: API orqali biriktirib bo'lmaydi." },
-    PAYMENT: { name: "To'lovlar", description: "To'lovlar sahifasi, filtrlar va jami summalar statistikasini ko'radi." },
-    REPORTS: { name: 'Hisobotlar', description: "Oylik ko'rsatkichlar grafigi va hisobotlar ro'yxatini ko'radi." },
+    ADMIN: {
+      name: 'Administrator',
+      description:
+        "Foydalanuvchilar va rollarni boshqaradi. Faqat seed orqali beriladi: API orqali biriktirib bo'lmaydi.",
+    },
+    PAYMENT: {
+      name: "To'lovlar",
+      description: "To'lovlar sahifasi, filtrlar va jami summalar statistikasini ko'radi.",
+    },
+    REPORTS: {
+      name: 'Hisobotlar',
+      description: "Oylik ko'rsatkichlar grafigi va hisobotlar ro'yxatini ko'radi.",
+    },
   },
   auth: {
     heroTitle: 'Foydalanuvchilar va rollar — bitta xavfsiz panelda',
-    heroText: "Har bir xodim faqat o'z roliga ruxsat etilgan bo'limlarni ko'radi. Himoya backendda, interfeys esa faqat ko'rinishni boshqaradi.",
+    heroText:
+      "Har bir xodim faqat o'z roliga ruxsat etilgan bo'limlarni ko'radi. Himoya backendda, interfeys esa faqat ko'rinishni boshqaradi.",
     title: 'Tizimga kirish',
     subtitle: 'Ishchi hisobingiz bilan kiring',
     email: 'Email',
@@ -67,7 +79,8 @@ export const uz = {
     emailInvalid: "Email formati noto'g'ri",
     passwordRequired: 'Parolni kiriting',
     signIn: 'Kirish',
-    passwordNote: "Parol faqat himoyalangan autentifikatsiya serverida (Keycloak) tekshiriladi. Brauzer tokenlarni ko'rmaydi, sessiya httpOnly cookie'da saqlanadi.",
+    passwordNote:
+      "Parol faqat himoyalangan autentifikatsiya serverida (Keycloak) tekshiriladi. Brauzer tokenlarni ko'rmaydi, sessiya httpOnly cookie'da saqlanadi.",
     demoTitle: "Demo hisoblar: bosing, forma to'ldiriladi va kirasiz",
     demoNote: 'Barcha demo hisoblar paroli: Demo@2026',
     blockedHint: 'Bloklangan hisob: jasur.m@bank.uz',
@@ -77,7 +90,7 @@ export const uz = {
     noAccess: "Bu hisob tizimda ro'yxatdan o'tmagan. Administratorga murojaat qiling.",
     loginExpired: "Kirish vaqti tugadi, qaytadan urinib ko'ring.",
     securityPoints: {
-      cookie: 'Sessiya faqat httpOnly cookie\'da',
+      cookie: "Sessiya faqat httpOnly cookie'da",
       csrf: 'CSRF va brute-force himoyasi',
       audit: 'Har bir amal audit jurnalida',
     },
@@ -104,6 +117,7 @@ export const uz = {
       payments: "Demo to'lovlar, statistika va filtrlar",
       reports: 'Oylik grafik va hisobotlar jadvali',
       audit: "Kim, qachon va nimani o'zgartirgani",
+      apiLogs: "Kim, qayerdan, qaysi API'ni chaqirgani va nima yuborgani",
     },
   },
   users: {
@@ -133,7 +147,8 @@ export const uz = {
     blocked: '{{name}} bloklandi',
     activated: '{{name}} faollashtirildi',
     deleteTitle: "«{{name}}»ni o'chirasizmi?",
-    deleteText: "Foydalanuvchi tizimga kira olmaydi va barcha faol sessiyalari yopiladi. Amal audit jurnaliga yoziladi.",
+    deleteText:
+      'Foydalanuvchi tizimga kira olmaydi va barcha faol sessiyalari yopiladi. Amal audit jurnaliga yoziladi.',
     deleteConfirm: "Ha, o'chirish",
     deleted: "{{name}} o'chirildi",
     csvReady: 'CSV fayl yuklab olindi',
@@ -145,7 +160,8 @@ export const uz = {
     editSubtitle: "{{email}} · parolni bo'sh qoldirsangiz, o'zgarmaydi",
     unsaved: "Saqlanmagan o'zgarishlar",
     personal: "Shaxsiy ma'lumotlar",
-    personalHint: "Ism va familiya: lotin yoki kirill harflari, apostrof (O'tkir) va defis (Abdul-Aziz), 2–50 belgi",
+    personalHint:
+      "Ism va familiya: lotin yoki kirill harflari, apostrof (O'tkir) va defis (Abdul-Aziz), 2–50 belgi",
     firstName: 'Ism',
     lastName: 'Familiya',
     email: 'Email',
@@ -183,7 +199,8 @@ export const uz = {
     emailRequired: 'Emailni kiriting',
     emailPattern: "Email noto'g'ri formatda. Masalan: example@gmail.com",
     passwordRequired: 'Parolni kiriting',
-    passwordPattern: "Parol kamida 8 belgi, 1 ta katta harf va 1 ta maxsus belgidan iborat bo'lishi kerak",
+    passwordPattern:
+      "Parol kamida 8 belgi, 1 ta katta harf va 1 ta maxsus belgidan iborat bo'lishi kerak",
     rolesRequired: 'Kamida bitta rol tanlang',
   },
   payments: {
@@ -234,7 +251,7 @@ export const uz = {
     colCreated: 'Yaratilgan',
     types: { MONTHLY: 'Oylik', QUARTERLY: 'Choraklik', YEARLY: 'Yillik' },
     months: ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'],
-    empty: "Hisobot topilmadi",
+    empty: 'Hisobot topilmadi',
   },
   audit: {
     title: 'Audit jurnali',
@@ -252,6 +269,35 @@ export const uz = {
       'auth.logout': 'tizimdan chiqdi',
       'auth.sessions_revoked': 'boshqa sessiyalarni yopdi',
     },
+  },
+  apiLogs: {
+    title: 'API jurnali',
+    subtitle: "Har bir so'rov: kim, qaysi IP va brauzerdan, qaysi API'ni chaqirdi va nima yubordi",
+    colTime: 'Vaqt',
+    colUser: 'Foydalanuvchi',
+    colEndpoint: 'API',
+    colStatus: 'Natija',
+    colIp: 'IP manzil',
+    colDuration: 'Davomiyligi',
+    ms: '{{count}} ms',
+    anonymous: 'Tizimga kirmagan',
+    allRequests: "Barcha so'rovlar",
+    writesOnly: "Faqat o'zgarishlar",
+    method: 'Metod',
+    allMethods: 'Barcha metodlar',
+    allStatuses: 'Barcha natijalar',
+    statuses: {
+      '2xx': 'Muvaffaqiyatli (2xx)',
+      '4xx': 'Rad etilgan (4xx)',
+      '5xx': 'Server xatosi (5xx)',
+    },
+    searchPlaceholder: "Foydalanuvchi, email, API yo'li yoki IP",
+    empty: "Hali so'rovlar yo'q",
+    body: "Yuborilgan ma'lumot (o'zgarish)",
+    noBody: "Ma'lumot yuborilmagan (o'qish so'rovi)",
+    query: 'Query parametrlar',
+    userAgent: 'Brauzer / qurilma',
+    requestId: "So'rov ID",
   },
   settings: {
     title: 'Sozlamalar',
@@ -272,7 +318,8 @@ export const uz = {
     navPosition: 'Menyu joylashuvi',
     navPositions: { left: 'Chapda', right: "O'ngda", top: 'Tepada', bottom: 'Pastda' },
     menuOrder: 'Menyu tartibi',
-    menuOrderHint: "Bandni sichqoncha bilan surib yoki strelkalar bilan joyini o'zgartiring. Tartib brauzerda saqlanadi.",
+    menuOrderHint:
+      "Bandni sichqoncha bilan surib yoki strelkalar bilan joyini o'zgartiring. Tartib brauzerda saqlanadi.",
     moveUp: 'Yuqoriga',
     moveDown: 'Pastga',
     language: 'Til',
@@ -290,8 +337,9 @@ export const uz = {
   },
   errors: {
     forbiddenTitle: "Bu sahifani ko'rish uchun sizda ruxsat yo'q",
-    forbiddenText: 'Bu sahifa uchun <b>{{roles}}</b> roli kerak. Kerakli rolni olish uchun administratorga murojaat qiling.',
-    forbiddenGeneric: "Kerakli rolni olish uchun administratorga murojaat qiling.",
+    forbiddenText:
+      'Bu sahifa uchun <b>{{roles}}</b> roli kerak. Kerakli rolni olish uchun administratorga murojaat qiling.',
+    forbiddenGeneric: 'Kerakli rolni olish uchun administratorga murojaat qiling.',
     notFoundTitle: 'Sahifa topilmadi',
     notFoundText: "Siz qidirgan sahifa mavjud emas yoki ko'chirilgan.",
     boundaryTitle: 'Nimadir xato ketdi',
@@ -314,7 +362,8 @@ export const uz = {
       EMAIL_TAKEN: 'Bunday email bilan foydalanuvchi allaqachon mavjud',
       CONFLICT: "Ma'lumotlar ziddiyati",
       TOO_MANY_REQUESTS: "Juda ko'p urinish, 1 daqiqadan keyin qayta urinib ko'ring",
-      IDENTITY_PROVIDER_ERROR: "Autentifikatsiya xizmati vaqtincha ishlamayapti, keyinroq urinib ko'ring",
+      IDENTITY_PROVIDER_ERROR:
+        "Autentifikatsiya xizmati vaqtincha ishlamayapti, keyinroq urinib ko'ring",
       INTERNAL_ERROR: 'Serverda kutilmagan xatolik',
     },
   },

@@ -1,5 +1,6 @@
 import { Button } from 'antd';
 import {
+  Activity,
   CheckCircle2,
   ClipboardList,
   CreditCard,
@@ -21,7 +22,7 @@ import { Card, KpiCard, Pill } from '@/shared/ui';
 import styles from './dashboard.module.css';
 
 const SECTIONS: {
-  key: 'users' | 'payments' | 'reports' | 'audit';
+  key: 'users' | 'payments' | 'reports' | 'audit' | 'apiLogs';
   to: string;
   icon: LucideIcon;
   role: RoleCode;
@@ -30,6 +31,7 @@ const SECTIONS: {
   { key: 'payments', to: paths.payments, icon: CreditCard, role: 'PAYMENT' },
   { key: 'reports', to: paths.reports, icon: LineChart, role: 'REPORTS' },
   { key: 'audit', to: paths.audit, icon: ClipboardList, role: 'ADMIN' },
+  { key: 'apiLogs', to: paths.apiLogs, icon: Activity, role: 'ADMIN' },
 ];
 
 export function DashboardPage() {

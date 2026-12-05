@@ -104,7 +104,9 @@ function ok(data: JsonBodyType, extra: { message?: string; meta?: object; status
 }
 
 function roleCodes(user: MockUser): RoleCode[] {
-  return user.roleIds.map((id) => ROLES.find((r) => r.id === id)?.code).filter((c): c is RoleCode => Boolean(c));
+  return user.roleIds
+    .map((id) => ROLES.find((r) => r.id === id)?.code)
+    .filter((c): c is RoleCode => Boolean(c));
 }
 
 function toApiUser(user: MockUser) {
@@ -128,7 +130,12 @@ function fullName(user: MockUser) {
   return `${user.firstName} ${user.lastName}`;
 }
 
-function audit(actor: MockUser | null, action: string, target: MockUser | null, payload: Record<string, unknown> = {}) {
+function audit(
+  actor: MockUser | null,
+  action: string,
+  target: MockUser | null,
+  payload: Record<string, unknown> = {},
+) {
   db.audit.unshift({
     id: nextId(db),
     action,
@@ -191,23 +198,84 @@ function currentUser(): MockUser | null {
   return user;
 }
 
-type Guarded = (ctx: { me: MockUser; request: Request; params: Record<string, string | readonly string[] | undefined>; url: URL }) =>
-  Promise<Response> | Response;
+const SECRET_KEY = /pass(word)?|token|secret|cookie|authorization|csrf/i;
+
+function maskSecrets(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(maskSecrets);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, SECRET_KEY.test(k) ? '[hidden]' : maskSecrets(v)]),
+    );
+  }
+  return value;
+}
+
+/** Mirrors the API's request log middleware. */
+function logRequest(
+  me: MockUser | null,
+  method: string,
+  url: URL,
+  statusCode: number,
+  body: unknown,
+  durationMs: number,
+) {
+  if (method === 'GET' && url.pathname.startsWith(`${API}/api-logs`)) return;
+  db.apiLogs ??= [];
+  db.apiLogs.unshift({
+    id: nextId(db),
+    user: me ? { id: me.id, name: fullName(me), email: me.email } : null,
+    method,
+    path: url.pathname,
+    statusCode,
+    durationMs,
+    ip: '127.0.0.1',
+    userAgent: typeof navigator === 'undefined' ? null : navigator.userAgent,
+    requestId: null,
+    query: Object.fromEntries(url.searchParams),
+    body: body === null ? null : maskSecrets(body),
+    createdAt: new Date().toISOString(),
+  });
+  db.apiLogs.length = Math.min(db.apiLogs.length, 500);
+}
+
+type Guarded = (ctx: {
+  me: MockUser;
+  request: Request;
+  params: Record<string, string | readonly string[] | undefined>;
+  url: URL;
+}) => Promise<Response> | Response;
 
 /** Same order as the real API: session → CSRF on writes → role check. */
 function guard(roles: RoleCode[] | null, handler: Guarded) {
-  return async ({ request, params }: { request: Request; params: Record<string, string | readonly string[] | undefined> }) => {
+  return async ({
+    request,
+    params,
+  }: {
+    request: Request;
+    params: Record<string, string | readonly string[] | undefined>;
+  }) => {
     await delay(latency);
+    const started = Date.now();
     const url = new URL(request.url);
+    const body =
+      request.method === 'GET'
+        ? null
+        : await request
+            .clone()
+            .json()
+            .catch(() => null);
     const me = currentUser();
-    if (!me) return fail('UNAUTHORIZED', url.pathname);
+    const respond = (response: Response) => {
+      logRequest(me, request.method, url, response.status, body, Date.now() - started);
+      persist();
+      return response;
+    };
+    if (!me) return respond(fail('UNAUTHORIZED', url.pathname));
     if (request.method !== 'GET' && request.headers.get(CSRF_HEADER) !== CSRF_TOKEN) {
-      return fail('CSRF_INVALID', url.pathname);
+      return respond(fail('CSRF_INVALID', url.pathname));
     }
-    if (roles && !hasAnyRole(roleCodes(me), roles)) return fail('FORBIDDEN', url.pathname);
-    const response = await handler({ me, request, params, url });
-    persist();
-    return response;
+    if (roles && !hasAnyRole(roleCodes(me), roles)) return respond(fail('FORBIDDEN', url.pathname));
+    return respond(await handler({ me, request, params, url }));
   };
 }
 
@@ -238,7 +306,11 @@ function validateUser(body: UserBody, creating: boolean): ApiFieldError[] {
     const value = body[field];
     if (value === undefined && !creating) continue;
     const text = (value ?? '').trim();
-    check(field, t(field === 'firstName' ? 'validation.firstNameRequired' : 'validation.lastNameRequired'), !text);
+    check(
+      field,
+      t(field === 'firstName' ? 'validation.firstNameRequired' : 'validation.lastNameRequired'),
+      !text,
+    );
     if (text) {
       check(field, t('validation.nameLength'), text.length < 2 || text.length > 50);
       check(field, t('validation.namePattern'), text.length >= 2 && !isValidName(text));
@@ -252,11 +324,19 @@ function validateUser(body: UserBody, creating: boolean): ApiFieldError[] {
   if (body.password !== undefined || creating) {
     const password = body.password ?? '';
     if (creating || password) {
-      check('password', t(password ? 'validation.passwordPattern' : 'validation.passwordRequired'), checkPassword(password).length > 0);
+      check(
+        'password',
+        t(password ? 'validation.passwordPattern' : 'validation.passwordRequired'),
+        checkPassword(password).length > 0,
+      );
     }
   }
   if (body.roleIds !== undefined || creating) {
-    check('roleIds', t('validation.rolesRequired'), !Array.isArray(body.roleIds) || body.roleIds.length === 0);
+    check(
+      'roleIds',
+      t('validation.rolesRequired'),
+      !Array.isArray(body.roleIds) || body.roleIds.length === 0,
+    );
   }
   return errors;
 }
@@ -296,7 +376,9 @@ function filterPayments(url: URL) {
     (p) =>
       (!method || p.method === method) &&
       (!status || p.status === status) &&
-      (!search || p.reference.toLowerCase().includes(search) || p.payerName.toLowerCase().includes(search)) &&
+      (!search ||
+        p.reference.toLowerCase().includes(search) ||
+        p.payerName.toLowerCase().includes(search)) &&
       (!from || p.createdAt.slice(0, 10) >= from) &&
       (!to || p.createdAt.slice(0, 10) <= to),
   );
@@ -346,7 +428,14 @@ export const handlers = [
       const sid = storage()?.getItem(SID_KEY) ?? db.currentSessionId;
       const list = db.sessions
         .filter((s) => s.userId === me.id)
-        .map((s) => ({ id: s.id, userAgent: s.userAgent, ip: s.ip, createdAt: s.createdAt, lastSeenAt: s.lastSeenAt, current: s.id === sid }))
+        .map((s) => ({
+          id: s.id,
+          userAgent: s.userAgent,
+          ip: s.ip,
+          createdAt: s.createdAt,
+          lastSeenAt: s.lastSeenAt,
+          current: s.id === sid,
+        }))
         .sort((a, b) => Number(b.current) - Number(a.current));
       return ok(list);
     }),
@@ -364,7 +453,10 @@ export const handlers = [
     }),
   ),
 
-  http.get(`${API}/roles`, guard(null, () => ok(ROLES as unknown as JsonBodyType))),
+  http.get(
+    `${API}/roles`,
+    guard(null, () => ok(ROLES as unknown as JsonBodyType)),
+  ),
 
   http.get(
     `${API}/users/stats`,
@@ -394,7 +486,9 @@ export const handlers = [
             (!role || (roleIdFilter !== undefined && u.roleIds.includes(roleIdFilter))) &&
             (!status || (status === 'active' ? u.isActive : !u.isActive)),
         )
-        .sort((a, b) => (SORTERS[sortBy] ?? SORTERS.createdAt!)(a, b) * (order === 'desc' ? -1 : 1));
+        .sort(
+          (a, b) => (SORTERS[sortBy] ?? SORTERS.createdAt!)(a, b) * (order === 'desc' ? -1 : 1),
+        );
       const { data, meta } = paginate(list.map(toApiUser), url);
       return ok(data, { meta });
     }),
@@ -418,7 +512,9 @@ export const handlers = [
       if (roleError) return roleError;
       const email = body.email!.trim().toLowerCase();
       if (liveUsers().some((u) => u.email === email)) {
-        return fail('EMAIL_TAKEN', url.pathname, [{ field: 'email', message: t('errors.codes.EMAIL_TAKEN') }]);
+        return fail('EMAIL_TAKEN', url.pathname, [
+          { field: 'email', message: t('errors.codes.EMAIL_TAKEN') },
+        ]);
       }
       const user: MockUser = {
         id: nextId(db),
@@ -462,8 +558,10 @@ export const handlers = [
       const errors = validateUser(body, false);
       if (errors.length) return fail('VALIDATION_ERROR', url.pathname, errors);
       const rolesChanged =
-        body.roleIds !== undefined && [...body.roleIds].sort().join() !== [...user.roleIds].sort().join();
-      if (rolesChanged && (user.id === me.id || user.isSystem)) return fail('CANNOT_MODIFY_SELF', url.pathname);
+        body.roleIds !== undefined &&
+        [...body.roleIds].sort().join() !== [...user.roleIds].sort().join();
+      if (rolesChanged && (user.id === me.id || user.isSystem))
+        return fail('CANNOT_MODIFY_SELF', url.pathname);
       if (rolesChanged) {
         const roleError = checkRoles(body.roleIds, url.pathname);
         if (roleError) return roleError;
@@ -471,7 +569,9 @@ export const handlers = [
       if (body.email !== undefined) {
         const email = body.email.trim().toLowerCase();
         if (liveUsers().some((u) => u.email === email && u.id !== user.id)) {
-          return fail('EMAIL_TAKEN', url.pathname, [{ field: 'email', message: t('errors.codes.EMAIL_TAKEN') }]);
+          return fail('EMAIL_TAKEN', url.pathname, [
+            { field: 'email', message: t('errors.codes.EMAIL_TAKEN') },
+          ]);
         }
         user.email = email;
       }
@@ -505,7 +605,10 @@ export const handlers = [
     `${API}/payments/summary`,
     guard(['PAYMENT'], ({ url }) => {
       const list = filterPayments(url);
-      const bucket = (items: typeof list) => ({ count: items.length, amount: items.reduce((s, p) => s + p.amount, 0) });
+      const bucket = (items: typeof list) => ({
+        count: items.length,
+        amount: items.reduce((s, p) => s + p.amount, 0),
+      });
       return ok({
         total: bucket(list),
         byStatus: {
@@ -550,7 +653,9 @@ export const handlers = [
     guard(['REPORTS'], ({ url }) => {
       const type = url.searchParams.get('type');
       const year = url.searchParams.get('year');
-      const list = db.reports.filter((r) => (!type || r.type === type) && (!year || r.periodTo.startsWith(year)));
+      const list = db.reports.filter(
+        (r) => (!type || r.type === type) && (!year || r.periodTo.startsWith(year)),
+      );
       const { data, meta } = paginate(list, url);
       return ok(data as unknown as JsonBodyType, { meta });
     }),
@@ -560,6 +665,30 @@ export const handlers = [
     `${API}/audit-logs`,
     guard(['ADMIN'], ({ url }) => {
       const { data, meta } = paginate(db.audit, url);
+      return ok(data as unknown as JsonBodyType, { meta });
+    }),
+  ),
+
+  http.get(
+    `${API}/api-logs`,
+    guard(['ADMIN'], ({ url }) => {
+      const q = url.searchParams;
+      const search = q.get('search')?.toLowerCase();
+      const from = q.get('from');
+      const to = q.get('to');
+      const list = (db.apiLogs ?? []).filter(
+        (l) =>
+          (!q.get('method') || l.method === q.get('method')) &&
+          (q.get('writesOnly') !== 'true' || l.method !== 'GET') &&
+          (!q.get('status') || String(l.statusCode)[0] === q.get('status')![0]) &&
+          (!from || l.createdAt.slice(0, 10) >= from) &&
+          (!to || l.createdAt.slice(0, 10) <= to) &&
+          (!search ||
+            [l.path, l.ip, l.user?.name, l.user?.email].some((v) =>
+              v?.toLowerCase().includes(search),
+            )),
+      );
+      const { data, meta } = paginate(list, url);
       return ok(data as unknown as JsonBodyType, { meta });
     }),
   ),

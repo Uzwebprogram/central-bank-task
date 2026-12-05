@@ -7,6 +7,7 @@ export const paths = {
   payments: '/payments',
   reports: '/reports',
   audit: '/audit-logs',
+  apiLogs: '/request-logs',
   settings: '/settings',
   forbidden: '/forbidden',
 } as const;
