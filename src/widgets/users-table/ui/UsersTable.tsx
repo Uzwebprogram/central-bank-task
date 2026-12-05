@@ -170,7 +170,7 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
   }
 
   return (
-    <Card flush>
+    <Card flush fill>
       <UsersFilters filters={filters} onChange={update} />
       <Table<User>
         rowKey="id"
@@ -179,7 +179,8 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
         loading={query.isLoading || (query.isFetching && query.isPlaceholderData)}
         onChange={handleChange}
         locale={{ emptyText: query.isLoading ? ' ' : empty }}
-        scroll={{ x: 640 }}
+        className="table-fill"
+        scroll={{ x: 640, y: 'none' }}
         pagination={
           meta && meta.total > 0
             ? {

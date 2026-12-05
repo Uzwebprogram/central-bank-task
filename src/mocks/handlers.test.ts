@@ -127,4 +127,21 @@ describe('mock api request log', () => {
     });
     expect(logs.items.every((l) => l.method !== 'GET')).toBe(true);
   });
+
+  it('serves the dashboard series with one point per day and per hour', async () => {
+    await login('admin@bank.uz');
+    const days = await getData<{ date: string; count: number; success: number }[]>(
+      '/payments/daily',
+      { days: 14 },
+    );
+    expect(days).toHaveLength(14);
+    expect(days.every((d) => d.success <= d.count)).toBe(true);
+    expect(await errorCode(getData('/payments/daily', { days: 500 }))).toBe('VALIDATION_ERROR');
+
+    const stats = await getData<{ hourly: unknown[]; topPaths: { path: string }[] }>(
+      '/api-logs/stats',
+    );
+    expect(stats.hourly).toHaveLength(24);
+    expect(stats.topPaths.every((p) => !p.path.includes('00000000-'))).toBe(true);
+  });
 });

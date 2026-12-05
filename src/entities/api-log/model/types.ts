@@ -27,3 +27,10 @@ export interface ApiLogFilters {
   from?: string;
   to?: string;
 }
+
+export interface ApiLogStats {
+  /** last 24 hours, one point per hour, oldest first */
+  hourly: { hour: string; total: number; errors: number; avgMs: number }[];
+  /** busiest endpoints, with ids replaced by ":id" */
+  topPaths: { method: ApiLogMethod; path: string; count: number }[];
+}

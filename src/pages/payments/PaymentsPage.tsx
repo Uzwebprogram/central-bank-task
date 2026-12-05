@@ -137,7 +137,7 @@ export function PaymentsPage() {
           loading={summary.isLoading}
         />
       </div>
-      <Card flush>
+      <Card flush fill>
         <div className={styles.bar}>
           <Segmented<PaymentStatus | 'all'>
             size="large"
@@ -197,7 +197,8 @@ export function PaymentsPage() {
           dataSource={list.data?.items ?? []}
           loading={list.isLoading || (list.isFetching && list.isPlaceholderData)}
           locale={{ emptyText: t('payments.empty') }}
-          scroll={{ x: 720 }}
+          className="table-fill"
+          scroll={{ x: 720, y: 'none' }}
           pagination={
             list.data && list.data.meta.total > 0
               ? {

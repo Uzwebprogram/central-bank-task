@@ -10,3 +10,11 @@
   padding: 0;
   overflow: hidden;
 }
+
+.fill {
+  display: flex;
+  flex-direction: column;
+  /* takes whatever height is left; on short screens it keeps a usable size and the page scrolls */
+  flex: 1 1 0;
+  min-height: 380px;
+}

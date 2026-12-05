@@ -1,5 +1,4 @@
-import { Button, Input, Tooltip } from 'antd';
-import { KeyRound } from 'lucide-react';
+import { Button, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { ActiveSessions } from '@/widgets/active-sessions';
 import { MenuOrderSettings } from '@/widgets/app-layout';
@@ -71,17 +70,6 @@ export function SettingsPage() {
                 <Input value={user.lastName} readOnly size="large" />
               </label>
             </div>
-            <Tooltip title={t('settings.changePasswordHint')}>
-              <Button
-                icon={<KeyRound size={15} aria-hidden />}
-                style={{ alignSelf: 'flex-start' }}
-                href="/api/v1/auth/account"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('settings.changePassword')}
-              </Button>
-            </Tooltip>
           </Card>
           <ActiveSessions />
         </div>

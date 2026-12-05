@@ -34,3 +34,11 @@ export interface PaymentSummary {
   total: PaymentSummaryBucket;
   byStatus: Record<PaymentStatus, PaymentSummaryBucket>;
 }
+
+/** one calendar day of the dashboard chart; amount counts successful payments only */
+export interface DailyPayments {
+  date: string;
+  count: number;
+  success: number;
+  amount: number;
+}

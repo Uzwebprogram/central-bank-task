@@ -16,11 +16,10 @@ import {
   YAxis,
 } from 'recharts';
 import type { ReportSummary } from '@/entities/report';
+import { useChartColors } from '@/entities/theme';
 import { formatMillions, formatNumber, percent } from '@/shared/lib';
-import { Card } from '@/shared/ui';
-import { TooltipBox } from './ChartTooltip';
+import { Card, TooltipBox } from '@/shared/ui';
 import styles from './report-charts.module.css';
-import { useChartColors } from './use-chart-colors';
 
 interface Props {
   summary?: ReportSummary;
