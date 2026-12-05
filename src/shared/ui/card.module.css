@@ -18,3 +18,11 @@
   flex: 1 1 0;
   min-height: 380px;
 }
+
+/* on phones a fixed-height table shows two rows at most: let it grow and scroll the page instead */
+@media (max-width: 768px) {
+  .fill {
+    flex: none;
+    min-height: 0;
+  }
+}

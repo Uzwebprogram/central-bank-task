@@ -20,6 +20,8 @@
   border-radius: 0 32px 32px 0;
   position: relative;
   overflow: hidden;
+  /* the page is a scroll container now: never squeeze the panel, let the page scroll instead */
+  flex-shrink: 0;
 }
 
 .ring {
@@ -123,7 +125,7 @@
 }
 
 .formSide {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -181,5 +183,11 @@
 
   .hero h1 {
     font-size: 28px;
+  }
+}
+
+@media (max-width: 440px) {
+  .logoTag {
+    display: none;
   }
 }

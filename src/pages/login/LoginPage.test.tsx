@@ -57,4 +57,12 @@ describe('login page', () => {
     await userEvent.click(screen.getByRole('button', { name: "Yorug' rejimga o'tish" }));
     expect(useThemeStore.getState().mode).toBe('light');
   });
+
+  it('lets the user pick a colour before signing in', async () => {
+    useThemeStore.getState().reset();
+    renderWithProviders(routes, '/login');
+    await userEvent.click(screen.getByRole('button', { name: 'Asosiy rang' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Qizil' }));
+    expect(useThemeStore.getState()).toMatchObject({ primary: '#B91C1C', sidebarTone: 'brand' });
+  });
 });

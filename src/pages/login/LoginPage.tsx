@@ -6,7 +6,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { SplashScreen } from '@/widgets/splash-screen';
 import { DEMO_PASSWORD, DemoAccounts, LoginForm } from '@/features/auth';
 import { LanguageMenu } from '@/features/language-switcher';
-import { ThemeToggle } from '@/features/theme-switcher';
+import { ColorButton, ThemeToggle } from '@/features/theme-switcher';
 import { useSession, type Credentials } from '@/entities/session';
 import { env, paths } from '@/shared/config';
 import { LogoMark } from '@/shared/ui';
@@ -67,6 +67,7 @@ export function LoginPage() {
           <div className={styles.tools}>
             <LanguageMenu tone="onBrand" />
             <ThemeToggle tone="onBrand" />
+            <ColorButton tone="onBrand" />
           </div>
         </div>
         <div className={styles.hero}>
