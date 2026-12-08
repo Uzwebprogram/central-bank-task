@@ -190,7 +190,7 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
                 current: meta.page,
                 pageSize: meta.limit,
                 total: meta.total,
-                showSizeChanger: true,
+                showSizeChanger: { showSearch: false },
                 pageSizeOptions: PAGE_SIZES,
                 showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                 style: { padding: '0 18px' },

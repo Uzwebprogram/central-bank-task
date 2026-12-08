@@ -138,3 +138,8 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+.ant-pagination .ant-pagination-options {
+  order: -1;
+  margin-inline: 0 auto;
+}

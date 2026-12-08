@@ -210,7 +210,7 @@ export function ApiLogsPage() {
                   current: page,
                   pageSize,
                   total: list.data.meta.total,
-                  showSizeChanger: true,
+                  showSizeChanger: { showSearch: false },
                   pageSizeOptions: PAGE_SIZES,
                   onChange,
                   showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
