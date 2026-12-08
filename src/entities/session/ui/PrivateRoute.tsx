@@ -12,7 +12,7 @@ export function PrivateRoute({ roles }: PrivateRouteProps) {
   const { status, user } = useSession();
   const location = useLocation();
 
-  if (status === 'loading') return <FullPageSpinner />;
+  if (status === 'loading') return <FullPageSpinner screen />;
   if (!user) return <Navigate to={paths.login} replace state={{ from: location }} />;
   if (roles && !hasAnyRole(user.roles, roles)) {
     return <Navigate to={paths.forbidden} replace state={{ from: location, required: roles }} />;

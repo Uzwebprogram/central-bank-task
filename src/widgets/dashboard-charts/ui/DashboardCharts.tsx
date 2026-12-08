@@ -14,22 +14,24 @@ export function DashboardCharts({ roles }: { roles: readonly RoleCode[] }) {
   const canReports = hasAnyRole(roles, ['REPORTS']);
 
   return (
-    <div className={styles.grid}>
-      {canPayments && (
-        <>
-          <PaymentsTrendCard className={styles.span8} />
-          <PaymentStatusCard className={styles.span4} />
-        </>
-      )}
-      {canReports && <RevenueCard className={isAdmin ? styles.span8 : styles.span12} />}
-      {isAdmin && (
-        <>
-          <UsersByRoleCard className={styles.span4} />
-          <TrafficCard className={styles.span8} />
-          <TopEndpointsCard className={styles.span4} />
-        </>
-      )}
-      {canPayments && <RecentPaymentsCard className={styles.span12} />}
-    </div>
+    <>
+      <div className={styles.grid}>
+        {canPayments && (
+          <>
+            <PaymentsTrendCard className={styles.span8} />
+            <PaymentStatusCard className={styles.span4} />
+          </>
+        )}
+        {canReports && <RevenueCard className={isAdmin ? styles.span8 : styles.span12} />}
+        {isAdmin && (
+          <>
+            <UsersByRoleCard className={styles.span4} />
+            <TrafficCard className={styles.span8} />
+            <TopEndpointsCard className={styles.span4} />
+          </>
+        )}
+      </div>
+      {canPayments && <RecentPaymentsCard className={styles.recent} />}
+    </>
   );
 }

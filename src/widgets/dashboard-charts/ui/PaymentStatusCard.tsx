@@ -1,9 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import { PAYMENT_STATUSES, usePaymentSummary } from '@/entities/payment';
 import { useChartColors } from '@/entities/theme';
 import { formatMillions, formatNumber, percent } from '@/shared/lib';
-import { TooltipBox } from '@/shared/ui';
 import { ChartCard } from './ChartCard';
 import styles from './dashboard-charts.module.css';
 
@@ -20,6 +20,8 @@ export function PaymentStatusCard({ className }: { className?: string }) {
     amount: summary?.byStatus[status].amount ?? 0,
   }));
   const total = summary?.total.count ?? 0;
+  const [active, setActive] = useState<number | null>(null);
+  const hovered = active === null ? undefined : slices[active];
 
   return (
     <ChartCard
@@ -52,44 +54,37 @@ export function PaymentStatusCard({ className }: { className?: string }) {
               startAngle={90}
               endAngle={-270}
               animationDuration={800}
+              onMouseEnter={(_, index) => setActive(index)}
+              onMouseLeave={() => setActive(null)}
             >
-              {slices.map((s) => (
-                <Cell key={s.status} fill={colors[s.status]} />
+              {slices.map((s, i) => (
+                <Cell
+                  key={s.status}
+                  fill={colors[s.status]}
+                  opacity={active === null || active === i ? 1 : 0.35}
+                />
               ))}
             </Pie>
-            <Tooltip
-              content={({ active, payload }) => {
-                const row = payload?.[0]?.payload as (typeof slices)[number] | undefined;
-                if (!active || !row) return null;
-                return (
-                  <TooltipBox
-                    title={row.name}
-                    rows={[
-                      {
-                        color: colors[row.status],
-                        label: t('dashboard.count'),
-                        value: formatNumber(row.count),
-                      },
-                      {
-                        color: colors[row.status],
-                        label: t('dashboard.amount'),
-                        value: formatMillions(row.amount),
-                      },
-                    ]}
-                  />
-                );
-              }}
-            />
           </PieChart>
         </ResponsiveContainer>
-        <div className={styles.donutCentre}>
-          <span>{t('dashboard.totalPayments')}</span>
-          <b className="num">{formatNumber(total)}</b>
+        <div className={styles.donutCentre} aria-live="polite">
+          {hovered ? (
+            <>
+              <span style={{ color: colors[hovered.status], fontWeight: 600 }}>{hovered.name}</span>
+              <b className="num">{formatNumber(hovered.count)}</b>
+              <small className="num">{formatMillions(hovered.amount)}</small>
+            </>
+          ) : (
+            <>
+              <span>{t('dashboard.totalPayments')}</span>
+              <b className="num">{formatNumber(total)}</b>
+            </>
+          )}
         </div>
       </div>
       <ul className={styles.breakdown}>
-        {slices.map((s) => (
-          <li key={s.status}>
+        {slices.map((s, i) => (
+          <li key={s.status} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}>
             <i style={{ background: colors[s.status] }} />
             <span>{s.name}</span>
             <b className="num">{formatNumber(s.count)}</b>

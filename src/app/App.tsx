@@ -12,7 +12,7 @@ export function App() {
     <ErrorBoundary>
       <QueryProvider>
         <ThemeProvider>
-          <Suspense fallback={<FullPageSpinner />}>
+          <Suspense fallback={<FullPageSpinner screen />}>
             <RouterProvider router={router} />
           </Suspense>
         </ThemeProvider>

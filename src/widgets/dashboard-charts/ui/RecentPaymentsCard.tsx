@@ -88,7 +88,8 @@ export function RecentPaymentsCard({ className }: { className?: string }) {
         loading={query.isLoading}
         locale={{ emptyText: query.isError ? t('dashboard.loadError') : t('payments.empty') }}
         pagination={false}
-        scroll={{ x: 720, y: 320 }}
+        className="table-fill"
+        scroll={{ x: 720, y: 'none' }}
       />
     </Card>
   );

@@ -83,7 +83,8 @@
 }
 
 .plot :global(.recharts-wrapper),
-.plot :global(svg) {
+.plot :global(svg),
+.plot :global(svg *:focus) {
   outline: none;
 }
 
@@ -111,6 +112,11 @@
   font-size: 20px;
   font-weight: 700;
   color: var(--fg);
+}
+
+.donutCentre small {
+  font-size: 12px;
+  color: var(--fg2);
 }
 
 .breakdown {
@@ -186,6 +192,20 @@
 
 .tableCard {
   min-width: 0;
+}
+
+.recent {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 440px;
+  min-height: 0;
+}
+
+@media (max-width: 768px) {
+  .recent {
+    flex: none;
+    height: 440px;
+  }
 }
 
 .tableHead {

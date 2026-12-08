@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DeleteUserButton } from '@/features/user-delete';
 import { UserStatusSwitch } from '@/features/user-status';
-import { useUserListParams, UsersFilters, type UserFilters } from '@/features/users-filter';
+import { useUserListParams, UsersFilters } from '@/features/users-filter';
 import { RoleTag } from '@/entities/role';
 import { useSession } from '@/entities/session';
 import { UserAvatar, useUsers, type User, type UserSortField } from '@/entities/user';
@@ -108,22 +108,21 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
     },
   ];
 
-  const handleChange: TableProps<User>['onChange'] = (pagination, _filters, sorter) => {
-    const s = Array.isArray(sorter) ? sorter[0] : sorter;
-    const field = s?.columnKey ? SORTABLE[String(s.columnKey)] : undefined;
-    const patch: Partial<UserFilters> = {};
-    if (field && s?.order) {
-      patch.sortBy = field;
-      patch.order = s.order === 'ascend' ? 'asc' : 'desc';
-    } else if (s && !s.order) {
-      patch.sortBy = 'createdAt';
-      patch.order = 'desc';
-    }
-    if (pagination.current && pagination.current !== filters.page && !patch.sortBy) {
-      update({ page: pagination.current });
+  const handleChange: TableProps<User>['onChange'] = (pagination, _filters, sorter, extra) => {
+    if (extra.action === 'paginate') {
+      if (pagination.current && pagination.current !== filters.page) {
+        update({ page: pagination.current });
+      }
       return;
     }
-    if (patch.sortBy) update(patch);
+    if (extra.action !== 'sort') return;
+    const s = Array.isArray(sorter) ? sorter[0] : sorter;
+    const field = s?.columnKey ? SORTABLE[String(s.columnKey)] : undefined;
+    if (field && s?.order) {
+      update({ sortBy: field, order: s.order === 'ascend' ? 'asc' : 'desc' });
+    } else {
+      update({ sortBy: 'createdAt', order: 'desc' });
+    }
   };
 
   let empty: React.ReactNode = null;
