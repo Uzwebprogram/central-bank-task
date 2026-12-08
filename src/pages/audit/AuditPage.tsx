@@ -110,7 +110,6 @@ export function AuditPage() {
               total={query.data.meta.total}
               onChange={onChange}
               showSizeChanger={{ showSearch: false }}
-              style={{ width: '100%' }}
               pageSizeOptions={PAGE_SIZES}
             />
           </div>

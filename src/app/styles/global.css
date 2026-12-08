@@ -141,5 +141,5 @@ button {
 
 .ant-pagination .ant-pagination-options {
   order: -1;
-  margin-inline: 0 auto;
+  margin-inline: 0 16px;
 }
