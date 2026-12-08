@@ -11,10 +11,9 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuditLog, type AuditAction } from '@/entities/audit';
-import { formatDateTime } from '@/shared/lib';
+import { formatDateTime, PAGE_SIZES, usePagination } from '@/shared/lib';
 import { Card, PageHeader } from '@/shared/ui';
 
 const KIND: Record<AuditAction, [string, string, LucideIcon]> = {
@@ -29,12 +28,10 @@ const KIND: Record<AuditAction, [string, string, LucideIcon]> = {
   'auth.sessions_revoked': ['var(--wt-bg)', 'var(--wt-fg)', ShieldOff],
 };
 
-const PAGE_SIZE = 15;
-
 export function AuditPage() {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
-  const query = useAuditLog({ page, limit: PAGE_SIZE });
+  const { page, pageSize, onChange } = usePagination();
+  const query = useAuditLog({ page, limit: pageSize });
   const items = query.data?.items ?? [];
 
   return (
@@ -98,7 +95,7 @@ export function AuditPage() {
             })
           )}
         </div>
-        {query.data && query.data.meta.total > PAGE_SIZE && (
+        {query.data && query.data.meta.total > 0 && (
           <div
             style={{
               padding: '14px 22px',
@@ -109,10 +106,11 @@ export function AuditPage() {
           >
             <Pagination
               current={page}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
               total={query.data.meta.total}
-              onChange={setPage}
-              showSizeChanger={false}
+              onChange={onChange}
+              showSizeChanger
+              pageSizeOptions={PAGE_SIZES}
             />
           </div>
         )}

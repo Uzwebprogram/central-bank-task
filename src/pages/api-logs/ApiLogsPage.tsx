@@ -7,11 +7,10 @@ import {
   type ApiLogMethod,
   type ApiLogStatus,
 } from '@/entities/api-log';
-import { formatDateTime, useDebounce } from '@/shared/lib';
+import { formatDateTime, PAGE_SIZES, useDebounce, usePagination } from '@/shared/lib';
 import { Card, PageHeader, Pill, type PillTone } from '@/shared/ui';
 import styles from './api-logs.module.css';
 
-const PAGE_SIZE = 15;
 const METHODS: ApiLogMethod[] = ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'];
 
 const METHOD_COLORS: Record<ApiLogMethod, [string, string]> = {
@@ -38,7 +37,7 @@ function isEmpty(value: unknown) {
 
 export function ApiLogsPage() {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
+  const { page, pageSize, onChange, reset } = usePagination();
   const [writesOnly, setWritesOnly] = useState(false);
   const [method, setMethod] = useState<ApiLogMethod | undefined>();
   const [status, setStatus] = useState<ApiLogStatus | undefined>();
@@ -48,7 +47,7 @@ export function ApiLogsPage() {
 
   const list = useApiLogs({
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     writesOnly,
     method,
     status,
@@ -124,8 +123,6 @@ export function ApiLogsPage() {
       ),
     },
   ];
-
-  const reset = () => setPage(1);
 
   return (
     <>
@@ -211,10 +208,11 @@ export function ApiLogsPage() {
             list.data && list.data.meta.total > 0
               ? {
                   current: page,
-                  pageSize: PAGE_SIZE,
+                  pageSize,
                   total: list.data.meta.total,
-                  showSizeChanger: false,
-                  onChange: setPage,
+                  showSizeChanger: true,
+                  pageSizeOptions: PAGE_SIZES,
+                  onChange,
                   showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                   style: { padding: '0 18px' },
                 }

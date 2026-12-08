@@ -9,7 +9,7 @@ import { RoleTag } from '@/entities/role';
 import { useSession } from '@/entities/session';
 import { UserAvatar, useUsers, type User, type UserSortField } from '@/entities/user';
 import { paths } from '@/shared/config';
-import { formatRelative } from '@/shared/lib';
+import { formatRelative, PAGE_SIZES } from '@/shared/lib';
 import { Card, Pill, StateBlock } from '@/shared/ui';
 
 const SORTABLE: Partial<Record<string, UserSortField>> = {
@@ -110,6 +110,10 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
 
   const handleChange: TableProps<User>['onChange'] = (pagination, _filters, sorter, extra) => {
     if (extra.action === 'paginate') {
+      if (pagination.pageSize && pagination.pageSize !== filters.pageSize) {
+        update({ pageSize: pagination.pageSize });
+        return;
+      }
       if (pagination.current && pagination.current !== filters.page) {
         update({ page: pagination.current });
       }
@@ -186,7 +190,8 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
                 current: meta.page,
                 pageSize: meta.limit,
                 total: meta.total,
-                showSizeChanger: false,
+                showSizeChanger: true,
+                pageSizeOptions: PAGE_SIZES,
                 showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                 style: { padding: '0 18px' },
               }

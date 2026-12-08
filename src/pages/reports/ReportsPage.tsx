@@ -9,19 +9,17 @@ import {
   type Report,
   type ReportType,
 } from '@/entities/report';
-import { formatDate, formatMillions } from '@/shared/lib';
+import { formatDate, formatMillions, PAGE_SIZES, usePagination } from '@/shared/lib';
 import { Card, PageHeader, Pill } from '@/shared/ui';
-
-const PAGE_SIZE = 10;
 
 export function ReportsPage() {
   const { t } = useTranslation();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [type, setType] = useState<ReportType | undefined>();
-  const [page, setPage] = useState(1);
+  const { page, pageSize, onChange, reset } = usePagination();
   const summary = useReportSummary(year);
-  const list = useReports({ page, limit: PAGE_SIZE, type, year });
+  const list = useReports({ page, limit: pageSize, type, year });
   const years = summary.data?.availableYears ?? [year];
 
   const columns: TableProps<Report>['columns'] = [
@@ -79,7 +77,7 @@ export function ReportsPage() {
             value={year}
             onChange={(v) => {
               setYear(v);
-              setPage(1);
+              reset();
             }}
             options={[...years].sort((a, b) => b - a).map((y) => ({ value: y, label: String(y) }))}
           />
@@ -115,7 +113,7 @@ export function ReportsPage() {
             value={type ?? 'all'}
             onChange={(v) => {
               setType(v === 'all' ? undefined : v);
-              setPage(1);
+              reset();
             }}
             options={[
               { value: 'all', label: t('reports.allTypes') },
@@ -133,13 +131,14 @@ export function ReportsPage() {
           className="table-fill"
           scroll={{ x: 640, y: 'none' }}
           pagination={
-            list.data && list.data.meta.total > PAGE_SIZE
+            list.data && list.data.meta.total > 0
               ? {
                   current: page,
-                  pageSize: PAGE_SIZE,
+                  pageSize,
                   total: list.data.meta.total,
-                  showSizeChanger: false,
-                  onChange: setPage,
+                  showSizeChanger: true,
+                  pageSizeOptions: PAGE_SIZES,
+                  onChange,
                   showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                   style: { padding: '0 18px' },
                 }

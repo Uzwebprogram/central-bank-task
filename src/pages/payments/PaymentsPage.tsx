@@ -11,15 +11,21 @@ import {
   type PaymentMethod,
   type PaymentStatus,
 } from '@/entities/payment';
-import { formatDate, formatMillions, formatMoney, percent, useDebounce } from '@/shared/lib';
+import {
+  formatDate,
+  formatMillions,
+  formatMoney,
+  PAGE_SIZES,
+  percent,
+  useDebounce,
+  usePagination,
+} from '@/shared/lib';
 import { Card, KpiCard, PageHeader } from '@/shared/ui';
 import styles from './payments.module.css';
 
-const PAGE_SIZE = 10;
-
 export function PaymentsPage() {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
+  const { page, pageSize, onChange, reset } = usePagination();
   const [status, setStatus] = useState<PaymentStatus | 'all'>('all');
   const [method, setMethod] = useState<PaymentMethod | undefined>();
   const [search, setSearch] = useState('');
@@ -34,14 +40,12 @@ export function PaymentsPage() {
   };
   const list = usePayments({
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     status: status === 'all' ? undefined : status,
     ...filters,
   });
   const summary = usePaymentSummary(filters);
   const s = summary.data;
-
-  const reset = () => setPage(1);
 
   const columns: TableProps<Payment>['columns'] = [
     {
@@ -203,10 +207,11 @@ export function PaymentsPage() {
             list.data && list.data.meta.total > 0
               ? {
                   current: page,
-                  pageSize: PAGE_SIZE,
+                  pageSize,
                   total: list.data.meta.total,
-                  showSizeChanger: false,
-                  onChange: setPage,
+                  showSizeChanger: true,
+                  pageSizeOptions: PAGE_SIZES,
+                  onChange,
                   showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                   style: { padding: '0 18px' },
                 }
