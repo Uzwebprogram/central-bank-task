@@ -1,18 +1,14 @@
-import { Button } from 'antd';
-import { CheckCircle2, CreditCard, LineChart, Plus, Users } from 'lucide-react';
+import { CheckCircle2, CreditCard, LineChart, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import { DashboardCharts } from '@/widgets/dashboard-charts';
 import { PeriodFilter, usePeriodFilter } from '@/features/period-filter';
 import { useSession } from '@/entities/session';
 import { useUserStats } from '@/entities/user';
-import { paths } from '@/shared/config';
 import { KpiCard, PageHeader } from '@/shared/ui';
 import styles from './dashboard.module.css';
 
 export function DashboardPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { user } = useSession();
   const roles = user?.roles ?? [];
   const isAdmin = roles.includes('ADMIN');
@@ -25,21 +21,7 @@ export function DashboardPage() {
     <>
       <PageHeader
         title={t('dashboard.welcome', { name: user.firstName })}
-        actions={
-          <>
-            <PeriodFilter filter={filter} />
-            {isAdmin && (
-              <Button
-                type="primary"
-                size="large"
-                icon={<Plus size={16} aria-hidden />}
-                onClick={() => navigate(paths.userCreate)}
-              >
-                {t('dashboard.addUser')}
-              </Button>
-            )}
-          </>
-        }
+        actions={<PeriodFilter filter={filter} />}
       />
 
       {isAdmin && (
