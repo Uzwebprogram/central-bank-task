@@ -15,16 +15,23 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { ReportSummary } from '@/entities/report';
 import { useChartColors } from '@/entities/theme';
-import { formatMillions, formatNumber, percent } from '@/shared/lib';
+import {
+  bucketLabels,
+  formatMillions,
+  formatNumber,
+  isCurrentBucket,
+  percent,
+  type TrendParams,
+  type TrendPoint,
+} from '@/shared/lib';
 import { Card, TooltipBox } from '@/shared/ui';
 import styles from './report-charts.module.css';
 
 interface Props {
-  summary?: ReportSummary;
+  points?: TrendPoint[];
+  params: TrendParams;
   loading?: boolean;
-  currentMonth?: number;
 }
 
 const mln = (value: number) => formatNumber(Math.round(value / 1_000_000));
@@ -37,38 +44,54 @@ function ChartSkeleton({ height }: { height: number }) {
   );
 }
 
-export function ReportCharts({ summary, loading, currentMonth }: Props) {
+export function ReportCharts({ points = [], params, loading }: Props) {
   const { t } = useTranslation();
   const c = useChartColors();
   const [activeQuarter, setActiveQuarter] = useState<number | null>(null);
   const monthNames = t('reports.months', { returnObjects: true }) as string[];
+  const multiYear = params.from.slice(0, 4) !== params.to.slice(0, 4);
 
-  const months = monthNames.map((name, i) => ({
-    name,
-    month: i + 1,
-    total: summary?.months.find((m) => m.month === i + 1)?.total ?? 0,
-  }));
+  const months = points.map((p, i) => {
+    const labels = bucketLabels(p.date, params.period, monthNames, multiYear);
+    return {
+      month: i,
+      name: labels.short,
+      title: labels.long,
+      date: p.date,
+      total: p.amount,
+      current: isCurrentBucket(p.date, params.period),
+    };
+  });
   const withData = months.filter((m) => m.total > 0);
+  const hasCurrent = months.some((m) => m.current);
 
-  const cumulative = withData.map((m, i) => ({
+  const cumulative = months.map((m, i) => ({
     name: m.name,
-    total: withData.slice(0, i + 1).reduce((sum, x) => sum + x.total, 0),
+    title: m.title,
+    total: months.slice(0, i + 1).reduce((sum, x) => sum + x.total, 0),
   }));
 
-  const quarters = [0, 1, 2, 3]
-    .map((q) => ({
-      key: q,
-      name: t('reports.quarter', { n: q + 1 }),
-      total: months.slice(q * 3, q * 3 + 3).reduce((sum, m) => sum + m.total, 0),
-    }))
+  const groups = new Map<string, number>();
+  for (const m of months) {
+    const d = new Date(`${m.date}T00:00:00`);
+    const key =
+      params.period === 'year'
+        ? String(d.getFullYear())
+        : `${t('reports.quarter', { n: Math.floor(d.getMonth() / 3) + 1 })}${
+            multiYear ? ` ${d.getFullYear()}` : ''
+          }`;
+    groups.set(key, (groups.get(key) ?? 0) + m.total);
+  }
+  const quarters = [...groups.entries()]
+    .map(([name, total], key) => ({ key, name, total }))
     .filter((q) => q.total > 0);
   const yearTotal = quarters.reduce((sum, q) => sum + q.total, 0);
+  const shade = (key: number) => c.steps[key % c.steps.length];
   const best = withData.reduce<(typeof withData)[number] | undefined>(
     (top, m) => (!top || m.total > top.total ? m : top),
     undefined,
   );
-  const average = withData.length ? yearTotal / withData.length : 0;
-  const yoy = summary?.yearOverYear;
+  const average = months.length ? yearTotal / months.length : 0;
   const centre = activeQuarter == null ? null : quarters.find((q) => q.key === activeQuarter);
 
   const axisTick = { fill: c.axis, fontSize: 12 };
@@ -78,24 +101,20 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
       <Card className={`${styles.card} ${styles.wide}`}>
         <div className={styles.head}>
           <div>
-            <div className={styles.title}>{t('reports.chartTitle')}</div>
-            {summary && (
-              <div className={styles.sub}>
-                {t('reports.ytd', { amount: formatMillions(summary.yearToDate) })}
-                {yoy != null &&
-                  ` · ${t('reports.yoy', { value: `${yoy > 0 ? '+' : ''}${yoy.toFixed(1)}%` })}`}
-              </div>
-            )}
+            <div className={styles.title}>{t('reports.revenueTitle')}</div>
+            <div className={styles.sub}>
+              {t('reports.rangeTotal', { amount: formatMillions(yearTotal) })}
+            </div>
           </div>
           <div className={styles.legend}>
             <span>
               <i style={{ background: c.accent }} />
-              {t('reports.completed')}
+              {t('reports.donePeriod')}
             </span>
-            {currentMonth && (
+            {hasCurrent && (
               <span>
                 <i style={{ background: c.faded }} />
-                {t('reports.current')}
+                {t('reports.currentPeriod')}
               </span>
             )}
           </div>
@@ -107,7 +126,7 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
             className={styles.plot}
             style={{ height: 280 }}
             role="img"
-            aria-label={t('reports.chartTitle')}
+            aria-label={t('reports.revenueTitle')}
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -136,14 +155,14 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
                   content={({ active, payload }) => {
                     const row = payload?.[0]?.payload as (typeof months)[number] | undefined;
                     if (!active || !row) return null;
-                    const current = row.month === currentMonth;
+                    const current = row.current;
                     return (
                       <TooltipBox
-                        title={row.name}
+                        title={row.title}
                         rows={[
                           {
                             color: current ? c.faded : c.accent,
-                            label: current ? t('reports.current') : t('reports.completed'),
+                            label: current ? t('reports.currentPeriod') : t('reports.donePeriod'),
                             value: formatMillions(row.total),
                           },
                         ]}
@@ -159,7 +178,7 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
                   animationDuration={700}
                 >
                   {months.map((m) => (
-                    <Cell key={m.month} fill={m.month === currentMonth ? c.faded : c.accent} />
+                    <Cell key={m.date} fill={m.current ? c.faded : c.accent} />
                   ))}
                 </Bar>
               </BarChart>
@@ -171,15 +190,15 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
       <Card className={styles.card}>
         <div className={styles.head}>
           <div>
-            <div className={styles.title}>{t('reports.quarterTitle')}</div>
-            <div className={styles.sub}>{t('reports.quarterHint')}</div>
+            <div className={styles.title}>{t('reports.shareTitle')}</div>
+            <div className={styles.sub}>{t('reports.shareHint')}</div>
           </div>
         </div>
         {loading ? (
           <ChartSkeleton height={280} />
         ) : (
           <>
-            <div className={styles.donut} role="img" aria-label={t('reports.quarterTitle')}>
+            <div className={styles.donut} role="img" aria-label={t('reports.shareTitle')}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -201,7 +220,7 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
                     {quarters.map((q) => (
                       <Cell
                         key={q.key}
-                        fill={c.steps[q.key]}
+                        fill={shade(q.key)}
                         opacity={activeQuarter == null || activeQuarter === q.key ? 1 : 0.45}
                       />
                     ))}
@@ -209,7 +228,7 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
                 </PieChart>
               </ResponsiveContainer>
               <div className={styles.donutCentre}>
-                <span>{centre ? centre.name : t('reports.yearTotal')}</span>
+                <span>{centre ? centre.name : t('reports.shareTotal')}</span>
                 <b className="num">{formatMillions(centre ? centre.total : yearTotal)}</b>
                 {centre && <small>{percent(centre.total, yearTotal)}</small>}
               </div>
@@ -222,7 +241,7 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
                   onMouseLeave={() => setActiveQuarter(null)}
                   className={activeQuarter === q.key ? styles.quarterActive : undefined}
                 >
-                  <i style={{ background: c.steps[q.key] }} />
+                  <i style={{ background: shade(q.key) }} />
                   <span>{q.name}</span>
                   <b className="num">{percent(q.total, yearTotal)}</b>
                 </li>
@@ -235,19 +254,19 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
       <Card className={`${styles.card} ${styles.full}`}>
         <div className={styles.head}>
           <div>
-            <div className={styles.title}>{t('reports.cumulativeTitle')}</div>
-            <div className={styles.sub}>{t('reports.cumulativeHint')}</div>
+            <div className={styles.title}>{t('reports.runningTitle')}</div>
+            <div className={styles.sub}>{t('reports.runningHint')}</div>
           </div>
           {best && (
             <div className={styles.stats}>
               <div>
-                <span>{t('reports.bestMonth')}</span>
+                <span>{t('reports.bestPeriod')}</span>
                 <b className="num">
-                  {best.name} · {formatMillions(best.total)}
+                  {best.title} · {formatMillions(best.total)}
                 </b>
               </div>
               <div>
-                <span>{t('reports.monthlyAverage')}</span>
+                <span>{t('reports.averagePeriod')}</span>
                 <b className="num">{formatMillions(average)}</b>
               </div>
             </div>
@@ -260,7 +279,7 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
             className={styles.plot}
             style={{ height: 220 }}
             role="img"
-            aria-label={t('reports.cumulativeTitle')}
+            aria-label={t('reports.runningTitle')}
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={cumulative} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
@@ -291,11 +310,11 @@ export function ReportCharts({ summary, loading, currentMonth }: Props) {
                     if (!active || !row) return null;
                     return (
                       <TooltipBox
-                        title={row.name}
+                        title={row.title}
                         rows={[
                           {
                             color: c.accent,
-                            label: t('reports.ytdShort'),
+                            label: t('reports.runningShort'),
                             value: formatMillions(row.total),
                           },
                         ]}

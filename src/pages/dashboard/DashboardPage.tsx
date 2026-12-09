@@ -3,6 +3,7 @@ import { CheckCircle2, CreditCard, LineChart, Plus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DashboardCharts } from '@/widgets/dashboard-charts';
+import { PeriodFilter, usePeriodFilter } from '@/features/period-filter';
 import { useSession } from '@/entities/session';
 import { useUserStats } from '@/entities/user';
 import { paths } from '@/shared/config';
@@ -16,6 +17,7 @@ export function DashboardPage() {
   const roles = user?.roles ?? [];
   const isAdmin = roles.includes('ADMIN');
   const stats = useUserStats(isAdmin);
+  const filter = usePeriodFilter();
 
   if (!user) return null;
 
@@ -24,16 +26,19 @@ export function DashboardPage() {
       <PageHeader
         title={t('dashboard.welcome', { name: user.firstName })}
         actions={
-          isAdmin && (
-            <Button
-              type="primary"
-              size="large"
-              icon={<Plus size={16} aria-hidden />}
-              onClick={() => navigate(paths.userCreate)}
-            >
-              {t('dashboard.addUser')}
-            </Button>
-          )
+          <>
+            <PeriodFilter filter={filter} />
+            {isAdmin && (
+              <Button
+                type="primary"
+                size="large"
+                icon={<Plus size={16} aria-hidden />}
+                onClick={() => navigate(paths.userCreate)}
+              >
+                {t('dashboard.addUser')}
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -73,7 +78,7 @@ export function DashboardPage() {
         </div>
       )}
 
-      <DashboardCharts roles={roles} />
+      <DashboardCharts roles={roles} params={filter.params} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { hasAnyRole, type RoleCode } from '@/shared/contracts';
+import type { TrendParams } from '@/shared/lib';
 import styles from './dashboard-charts.module.css';
 import { PaymentStatusCard } from './PaymentStatusCard';
 import { PaymentsTrendCard } from './PaymentsTrendCard';
@@ -8,7 +9,13 @@ import { TopEndpointsCard } from './TopEndpointsCard';
 import { TrafficCard } from './TrafficCard';
 import { UsersByRoleCard } from './UsersByRoleCard';
 
-export function DashboardCharts({ roles }: { roles: readonly RoleCode[] }) {
+export function DashboardCharts({
+  roles,
+  params,
+}: {
+  roles: readonly RoleCode[];
+  params: TrendParams;
+}) {
   const isAdmin = roles.includes('ADMIN');
   const canPayments = hasAnyRole(roles, ['PAYMENT']);
   const canReports = hasAnyRole(roles, ['REPORTS']);
@@ -18,11 +25,13 @@ export function DashboardCharts({ roles }: { roles: readonly RoleCode[] }) {
       <div className={styles.grid}>
         {canPayments && (
           <>
-            <PaymentsTrendCard className={styles.span8} />
-            <PaymentStatusCard className={styles.span4} />
+            <PaymentsTrendCard className={styles.span8} params={params} />
+            <PaymentStatusCard className={styles.span4} params={params} />
           </>
         )}
-        {canReports && <RevenueCard className={isAdmin ? styles.span8 : styles.span12} />}
+        {canReports && (
+          <RevenueCard className={isAdmin ? styles.span8 : styles.span12} params={params} />
+        )}
         {isAdmin && (
           <>
             <UsersByRoleCard className={styles.span4} />

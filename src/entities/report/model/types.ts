@@ -17,6 +17,8 @@ export interface ReportListParams {
   limit: number;
   type?: ReportType;
   year?: number;
+  from?: string;
+  to?: string;
 }
 
 export interface MonthlyRevenue {

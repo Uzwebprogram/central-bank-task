@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { delay, http, HttpResponse, type JsonBodyType } from 'msw';
 import {
   CSRF_HEADER,
@@ -11,6 +12,13 @@ import {
   type SessionInfo,
 } from '@/shared/contracts';
 import { i18n } from '@/shared/i18n';
+import {
+  defaultRange,
+  MAX_POINTS,
+  pointCount,
+  TREND_PERIODS,
+  type TrendPeriod,
+} from '@/shared/lib/period';
 import { ROLES, createDb, monthlyRevenue, nextId, type MockDb, type MockUser } from './db';
 
 const API = '/api/v1';
@@ -381,6 +389,36 @@ function filterPayments(url: URL) {
   );
 }
 
+function trendResponse(url: URL) {
+  const period = (url.searchParams.get('period') ?? 'day') as TrendPeriod;
+  if (!TREND_PERIODS.includes(period)) return fail('VALIDATION_ERROR', url.pathname);
+  const [defFrom, defTo] = defaultRange(period);
+  const from = dayjs(url.searchParams.get('from') ?? defFrom.format('YYYY-MM-DD'));
+  const to = dayjs(url.searchParams.get('to') ?? defTo.format('YYYY-MM-DD'));
+  if (from.isAfter(to) || pointCount(from, to, period) > MAX_POINTS) {
+    return fail('VALIDATION_ERROR', url.pathname);
+  }
+  const startOf = (d: dayjs.Dayjs) =>
+    period === 'week' ? d.subtract((d.day() + 6) % 7, 'day').startOf('day') : d.startOf(period);
+  const dayOf = (time: number) => new Date(time + 5 * 3_600_000).toISOString().slice(0, 10);
+  const inRange = db.payments
+    .map((p) => ({ p, day: dayjs(dayOf(Date.parse(p.createdAt))) }))
+    .filter(({ day }) => !day.isBefore(from, 'day') && !day.isAfter(to, 'day'));
+  const points: { date: string; count: number; success: number; amount: number }[] = [];
+  for (let b = startOf(from); !b.isAfter(startOf(to)); b = b.add(1, period)) {
+    const key = b.format('YYYY-MM-DD');
+    const list = inRange.filter(({ day }) => startOf(day).format('YYYY-MM-DD') === key);
+    const success = list.filter(({ p }) => p.status === 'SUCCESS');
+    points.push({
+      date: key,
+      count: list.length,
+      success: success.length,
+      amount: success.reduce((sum, { p }) => sum + p.amount, 0),
+    });
+  }
+  return ok(points);
+}
+
 export const handlers = [
   http.get(`${API}/health`, () => ok({ status: 'ok' })),
 
@@ -642,6 +680,16 @@ export const handlers = [
   ),
 
   http.get(
+    `${API}/payments/trend`,
+    guard(['PAYMENT'], ({ url }) => trendResponse(url)),
+  ),
+
+  http.get(
+    `${API}/reports/revenue`,
+    guard(['REPORTS'], ({ url }) => trendResponse(url)),
+  ),
+
+  http.get(
     `${API}/payments`,
     guard(['PAYMENT'], ({ url }) => {
       const { data, meta } = paginate(filterPayments(url), url);
@@ -674,8 +722,14 @@ export const handlers = [
     guard(['REPORTS'], ({ url }) => {
       const type = url.searchParams.get('type');
       const year = url.searchParams.get('year');
+      const from = url.searchParams.get('from');
+      const to = url.searchParams.get('to');
       const list = db.reports.filter(
-        (r) => (!type || r.type === type) && (!year || r.periodTo.startsWith(year)),
+        (r) =>
+          (!type || r.type === type) &&
+          (!year || r.periodTo.startsWith(year)) &&
+          (!from || r.periodTo >= from) &&
+          (!to || r.periodFrom <= to),
       );
       const { data, meta } = paginate(list, url);
       return ok(data as unknown as JsonBodyType, { meta });

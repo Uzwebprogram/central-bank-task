@@ -9,39 +9,51 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useReportSummary } from '@/entities/report';
+import { useRevenue } from '@/entities/report';
 import { useChartColors } from '@/entities/theme';
-import { formatMillions, formatNumber } from '@/shared/lib';
+import {
+  bucketLabels,
+  formatDate,
+  formatMillions,
+  formatNumber,
+  isCurrentBucket,
+  type TrendParams,
+} from '@/shared/lib';
 import { TooltipBox } from '@/shared/ui';
 import { ChartCard, Legend } from './ChartCard';
 import styles from './dashboard-charts.module.css';
 
 const mln = (value: number) => formatNumber(Math.round(value / 1_000_000));
 
-export function RevenueCard({ className }: { className?: string }) {
+export function RevenueCard({ className, params }: { className?: string; params: TrendParams }) {
   const { t } = useTranslation();
   const c = useChartColors();
-  const now = new Date();
-  const year = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-  const query = useReportSummary(year);
-  const monthNames = t('reports.months', { returnObjects: true }) as string[];
-  const data = monthNames.map((name, i) => ({
-    name,
-    month: i + 1,
-    total: query.data?.months.find((m) => m.month === i + 1)?.total ?? 0,
-  }));
+  const query = useRevenue(params);
+  const months = t('reports.months', { returnObjects: true }) as string[];
+  const multiYear = params.from.slice(0, 4) !== params.to.slice(0, 4);
+  const data = (query.data ?? []).map((p) => {
+    const labels = bucketLabels(p.date, params.period, months, multiYear);
+    return {
+      key: p.date,
+      name: labels.short,
+      title: labels.long,
+      total: p.amount,
+      running: isCurrentBucket(p.date, params.period),
+    };
+  });
 
   return (
     <ChartCard
       className={className}
-      title={t('dashboard.revenue')}
-      hint={t('dashboard.revenueHint', { year })}
+      title={t('dashboard.revenueTitle')}
+      hint={t('dashboard.revenueRangeHint', {
+        range: `${formatDate(params.from)} — ${formatDate(params.to)}`,
+      })}
       extra={
         <Legend
           items={[
-            { color: c.accent, label: t('reports.completed') },
-            { color: c.faded, label: t('reports.current') },
+            { color: c.accent, label: t('reports.donePeriod') },
+            { color: c.faded, label: t('reports.currentPeriod') },
           ]}
         />
       }
@@ -52,7 +64,7 @@ export function RevenueCard({ className }: { className?: string }) {
         className={styles.plot}
         style={{ height: 260 }}
         role="img"
-        aria-label={t('dashboard.revenue')}
+        aria-label={t('dashboard.revenueTitle')}
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
@@ -81,14 +93,14 @@ export function RevenueCard({ className }: { className?: string }) {
               content={({ active, payload }) => {
                 const row = payload?.[0]?.payload as (typeof data)[number] | undefined;
                 if (!active || !row) return null;
-                const running = row.month === currentMonth;
+                const running = row.running;
                 return (
                   <TooltipBox
-                    title={`${row.name} ${year}`}
+                    title={row.title}
                     rows={[
                       {
                         color: running ? c.faded : c.accent,
-                        label: running ? t('reports.current') : t('reports.completed'),
+                        label: running ? t('reports.currentPeriod') : t('reports.donePeriod'),
                         value: formatMillions(row.total),
                       },
                     ]}
@@ -98,7 +110,7 @@ export function RevenueCard({ className }: { className?: string }) {
             />
             <Bar dataKey="total" radius={[6, 6, 0, 0]} maxBarSize={36} animationDuration={700}>
               {data.map((m) => (
-                <Cell key={m.month} fill={m.month === currentMonth ? c.faded : c.accent} />
+                <Cell key={m.key} fill={m.running ? c.faded : c.accent} />
               ))}
             </Bar>
           </BarChart>

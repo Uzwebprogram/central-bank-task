@@ -23,7 +23,7 @@ describe('dashboard', () => {
     for (const title of [
       "To'lovlar dinamikasi",
       "To'lovlar holati",
-      'Oylik tushum',
+      'Tushum',
       'Rollar taqsimoti',
       "API so'rovlari",
       "Ko'p chaqirilgan API",
@@ -38,7 +38,7 @@ describe('dashboard', () => {
     signIn('dilnoza.yusupova@bank.uz', ['REPORTS']);
     renderWithProviders([{ path: '/', element: <DashboardPage /> }]);
 
-    expect(await screen.findByText('Oylik tushum')).toBeInTheDocument();
+    expect(await screen.findByText('Tushum')).toBeInTheDocument();
     expect(screen.queryByText("To'lovlar dinamikasi")).not.toBeInTheDocument();
     expect(screen.queryByText("API so'rovlari")).not.toBeInTheDocument();
     expect(screen.queryByText("So'nggi to'lovlar")).not.toBeInTheDocument();

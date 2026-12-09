@@ -1,11 +1,12 @@
-import { Segmented, Select, Table, type TableProps } from 'antd';
+import { Select, Table, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReportCharts } from '@/widgets/report-charts';
+import { PeriodFilter, usePeriodFilter } from '@/features/period-filter';
 import {
   REPORT_TYPES,
   useReports,
-  useReportSummary,
+  useRevenue,
   type Report,
   type ReportType,
 } from '@/entities/report';
@@ -14,8 +15,7 @@ import { Card, PageHeader, Pill } from '@/shared/ui';
 
 export function ReportsPage() {
   const { t } = useTranslation();
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
+  const filter = usePeriodFilter('month');
   const [type, setType] = useState<ReportType | undefined>();
   const [fitRows, fit] = useFitRows({
     body: '.ant-table-body',
@@ -23,9 +23,9 @@ export function ReportsPage() {
     rowHeight: 48,
   });
   const { page, pageSize, sizes, onChange, reset } = usePagination(fit);
-  const summary = useReportSummary(year);
-  const list = useReports({ page, limit: pageSize, type, year });
-  const years = summary.data?.availableYears ?? [year];
+  const revenue = useRevenue(filter.params);
+  const { from, to } = filter.params;
+  const list = useReports({ page, limit: pageSize, type, from, to });
 
   const columns: TableProps<Report>['columns'] = [
     {
@@ -76,22 +76,22 @@ export function ReportsPage() {
       <PageHeader
         title={t('reports.title')}
         actions={
-          <Segmented<number>
-            size="large"
-            value={year}
-            onChange={(v) => {
-              setYear(v);
-              reset();
+          <PeriodFilter
+            filter={{
+              ...filter,
+              setPeriod: (p) => {
+                filter.setPeriod(p);
+                reset();
+              },
+              setRange: (r) => {
+                filter.setRange(r);
+                reset();
+              },
             }}
-            options={[...years].sort((a, b) => b - a).map((y) => ({ value: y, label: String(y) }))}
           />
         }
       />
-      <ReportCharts
-        summary={summary.data}
-        loading={summary.isLoading}
-        currentMonth={year === now.getFullYear() ? now.getMonth() + 1 : undefined}
-      />
+      <ReportCharts points={revenue.data} params={filter.params} loading={revenue.isLoading} />
       <Card flush fill>
         <div
           style={{

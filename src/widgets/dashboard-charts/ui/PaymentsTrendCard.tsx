@@ -1,4 +1,3 @@
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import {
   Area,
@@ -10,27 +9,45 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { usePaymentsDaily } from '@/entities/payment';
+import { usePaymentTrend } from '@/entities/payment';
 import { useChartColors } from '@/entities/theme';
-import { formatMillions, formatNumber } from '@/shared/lib';
+import {
+  bucketLabels,
+  formatDate,
+  formatMillions,
+  formatNumber,
+  type TrendParams,
+} from '@/shared/lib';
 import { TooltipBox } from '@/shared/ui';
 import { ChartCard, Legend } from './ChartCard';
 import styles from './dashboard-charts.module.css';
 
-const DAYS = 30;
 const mln = (value: number) => formatNumber(Math.round(value / 1_000_000));
 
-export function PaymentsTrendCard({ className }: { className?: string }) {
+export function PaymentsTrendCard({
+  className,
+  params,
+}: {
+  className?: string;
+  params: TrendParams;
+}) {
   const { t } = useTranslation();
   const c = useChartColors();
-  const query = usePaymentsDaily(DAYS);
-  const data = (query.data ?? []).map((d) => ({ ...d, label: dayjs(d.date).format('DD.MM') }));
+  const query = usePaymentTrend(params);
+  const months = t('reports.months', { returnObjects: true }) as string[];
+  const multiYear = params.from.slice(0, 4) !== params.to.slice(0, 4);
+  const data = (query.data ?? []).map((d) => {
+    const labels = bucketLabels(d.date, params.period, months, multiYear);
+    return { ...d, label: labels.short, title: labels.long };
+  });
 
   return (
     <ChartCard
       className={className}
       title={t('dashboard.paymentsTrend')}
-      hint={t('dashboard.paymentsTrendHint', { days: DAYS })}
+      hint={t('dashboard.trendRangeHint', {
+        range: `${formatDate(params.from)} — ${formatDate(params.to)}`,
+      })}
       extra={
         <Legend
           items={[
@@ -80,7 +97,7 @@ export function PaymentsTrendCard({ className }: { className?: string }) {
                 if (!active || !row) return null;
                 return (
                   <TooltipBox
-                    title={dayjs(row.date).format('DD.MM.YYYY')}
+                    title={row.title}
                     rows={[
                       {
                         color: c.accent,

@@ -3,14 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import { PAYMENT_STATUSES, usePaymentSummary } from '@/entities/payment';
 import { useChartColors } from '@/entities/theme';
-import { formatMillions, formatNumber, percent } from '@/shared/lib';
+import { formatDate, formatMillions, formatNumber, percent, type TrendParams } from '@/shared/lib';
 import { ChartCard } from './ChartCard';
 import styles from './dashboard-charts.module.css';
 
-export function PaymentStatusCard({ className }: { className?: string }) {
+export function PaymentStatusCard({
+  className,
+  params,
+}: {
+  className?: string;
+  params: TrendParams;
+}) {
   const { t } = useTranslation();
   const c = useChartColors();
-  const query = usePaymentSummary({});
+  const query = usePaymentSummary({ from: params.from, to: params.to });
   const summary = query.data;
   const colors = { SUCCESS: c.ok, PENDING: c.warn, CANCELLED: c.danger };
   const slices = PAYMENT_STATUSES.map((status) => ({
@@ -27,7 +33,9 @@ export function PaymentStatusCard({ className }: { className?: string }) {
     <ChartCard
       className={className}
       title={t('dashboard.paymentStatus')}
-      hint={t('dashboard.paymentStatusHint')}
+      hint={t('dashboard.statusRangeHint', {
+        range: `${formatDate(params.from)} — ${formatDate(params.to)}`,
+      })}
       loading={query.isLoading}
       error={query.isError}
       empty={summary && total === 0}

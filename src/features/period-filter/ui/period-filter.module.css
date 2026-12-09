@@ -1,0 +1,21 @@
+.filter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.range {
+  width: 270px;
+}
+
+@media (max-width: 560px) {
+  .filter,
+  .filter > * {
+    width: 100%;
+  }
+
+  .range {
+    width: 100%;
+  }
+}
