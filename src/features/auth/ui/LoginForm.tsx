@@ -89,7 +89,7 @@ export function LoginForm({ form, returnTo, notice, onPendingChange }: Props) {
         block
         loading={pending}
         disabled={false}
-        style={{ height: 48, marginTop: 4 }}
+        style={{ marginTop: 4 }}
       >
         {t('auth.signIn')}
       </Button>

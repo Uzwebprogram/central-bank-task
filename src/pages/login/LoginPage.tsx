@@ -50,82 +50,80 @@ export function LoginPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.shell}>
-        <section className={styles.formSide}>
-          <div className={styles.top}>
-            <div className={styles.logo}>
-              <span className={styles.mark} aria-hidden>
-                <ShieldCheck size={20} strokeWidth={2.2} />
+      <section className={styles.formSide}>
+        <div className={styles.top}>
+          <div className={styles.logo}>
+            <span className={styles.mark} aria-hidden>
+              <ShieldCheck size={20} strokeWidth={2.2} />
+            </span>
+            <div>
+              <span className={styles.logoName}>{t('common.appName')}</span>
+              <span className={styles.logoTag}>{t('common.appTagline')}</span>
+            </div>
+          </div>
+          <div className={styles.tools}>
+            <LanguageMenu />
+            <ThemeToggle />
+            <ColorButton />
+          </div>
+        </div>
+
+        <div className={styles.form}>
+          <div className={styles.heading}>
+            <h2>{t('auth.title')}</h2>
+            <p>{t('auth.subtitle')}</p>
+          </div>
+          <LoginForm
+            form={form}
+            returnTo={returnTo}
+            onPendingChange={setSigningIn}
+            notice={
+              <>
+                {(state.loggedOut || params.has('logged_out')) && (
+                  <Alert
+                    type="success"
+                    showIcon
+                    message={t('auth.loggedOut')}
+                    style={{ marginBottom: 20 }}
+                  />
+                )}
+                {error === 'session_expired' && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    message={t('auth.sessionExpired')}
+                    style={{ marginBottom: 20 }}
+                  />
+                )}
+                {error && error !== 'session_expired' && (
+                  <Alert
+                    type="error"
+                    showIcon
+                    message={loginErrorText(error)}
+                    style={{ marginBottom: 20 }}
+                  />
+                )}
+              </>
+            }
+          />
+          {env.showDemoAccounts && (
+            <div className={styles.demo}>
+              <span className={styles.demoTitle}>{t('auth.demoTitle')}</span>
+              <DemoAccounts onPick={pickDemo} disabled={signingIn} />
+              <span className={styles.demoNote}>
+                {t('auth.demoNote')} · {t('auth.blockedHint')}
               </span>
-              <div>
-                <span className={styles.logoName}>{t('common.appName')}</span>
-                <span className={styles.logoTag}>{t('common.appTagline')}</span>
-              </div>
             </div>
-            <div className={styles.tools}>
-              <LanguageMenu />
-              <ThemeToggle />
-              <ColorButton />
-            </div>
-          </div>
+          )}
+        </div>
+      </section>
 
-          <div className={styles.form}>
-            <div className={styles.heading}>
-              <h2>{t('auth.title')}</h2>
-              <p>{t('auth.subtitle')}</p>
-            </div>
-            <LoginForm
-              form={form}
-              returnTo={returnTo}
-              onPendingChange={setSigningIn}
-              notice={
-                <>
-                  {(state.loggedOut || params.has('logged_out')) && (
-                    <Alert
-                      type="success"
-                      showIcon
-                      message={t('auth.loggedOut')}
-                      style={{ marginBottom: 20 }}
-                    />
-                  )}
-                  {error === 'session_expired' && (
-                    <Alert
-                      type="warning"
-                      showIcon
-                      message={t('auth.sessionExpired')}
-                      style={{ marginBottom: 20 }}
-                    />
-                  )}
-                  {error && error !== 'session_expired' && (
-                    <Alert
-                      type="error"
-                      showIcon
-                      message={loginErrorText(error)}
-                      style={{ marginBottom: 20 }}
-                    />
-                  )}
-                </>
-              }
-            />
-            {env.showDemoAccounts && (
-              <div className={styles.demo}>
-                <span className={styles.demoTitle}>{t('auth.demoTitle')}</span>
-                <DemoAccounts onPick={pickDemo} disabled={signingIn} />
-                <span className={styles.demoNote}>
-                  {t('auth.demoNote')} · {t('auth.blockedHint')}
-                </span>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className={styles.photo} aria-hidden>
-          <div className={styles.photoText}>
-            <h1>{t('auth.heroTitle')}</h1>
-            <p>{t('auth.heroText')}</p>
-          </div>
-        </section>
-      </div>
+      <section className={styles.photo} aria-hidden>
+        <div className={styles.photoText}>
+          <h1>{t('auth.heroTitle')}</h1>
+          <p>{t('auth.heroText')}</p>
+        </div>
+      </section>
     </div>
   );
 }
