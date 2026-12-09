@@ -15,7 +15,7 @@ import { Card, PageHeader, Pill } from '@/shared/ui';
 
 export function ReportsPage() {
   const { t } = useTranslation();
-  const filter = usePeriodFilter('year');
+  const filter = usePeriodFilter('week');
   const [type, setType] = useState<ReportType | undefined>();
   const [fitRows, fit] = useFitRows({
     body: '.ant-table-body',

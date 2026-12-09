@@ -17,7 +17,7 @@ export function DashboardPage() {
   const roles = user?.roles ?? [];
   const isAdmin = roles.includes('ADMIN');
   const stats = useUserStats(isAdmin);
-  const filter = usePeriodFilter('year');
+  const filter = usePeriodFilter('week');
 
   if (!user) return null;
 
