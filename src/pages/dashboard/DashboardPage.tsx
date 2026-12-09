@@ -6,7 +6,6 @@ import { DashboardCharts } from '@/widgets/dashboard-charts';
 import { useSession } from '@/entities/session';
 import { useUserStats } from '@/entities/user';
 import { paths } from '@/shared/config';
-import { formatRelative } from '@/shared/lib';
 import { KpiCard, PageHeader } from '@/shared/ui';
 import styles from './dashboard.module.css';
 
@@ -24,11 +23,6 @@ export function DashboardPage() {
     <>
       <PageHeader
         title={t('dashboard.welcome', { name: user.firstName })}
-        subtitle={
-          user.lastLoginAt
-            ? t('dashboard.lastLogin', { when: formatRelative(user.lastLoginAt) })
-            : t('dashboard.subtitle')
-        }
         actions={
           isAdmin && (
             <Button

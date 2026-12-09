@@ -21,7 +21,6 @@ export function SettingsPage() {
     <>
       <PageHeader
         title={t('settings.title')}
-        subtitle={t('settings.subtitle')}
         actions={
           <Button size="large" onClick={reset}>
             {t('settings.reset')}

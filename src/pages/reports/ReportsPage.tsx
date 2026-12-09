@@ -70,7 +70,6 @@ export function ReportsPage() {
     <>
       <PageHeader
         title={t('reports.title')}
-        subtitle={t('reports.subtitle')}
         actions={
           <Segmented<number>
             size="large"

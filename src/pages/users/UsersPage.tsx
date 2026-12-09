@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { UsersTable } from '@/widgets/users-table';
-import { usersApi, useUserStats } from '@/entities/user';
+import { usersApi } from '@/entities/user';
 import { errorMessage } from '@/shared/api';
 import { paths } from '@/shared/config';
 import { downloadCsv, formatDateTime } from '@/shared/lib';
@@ -14,7 +14,6 @@ export function UsersPage() {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const stats = useUserStats();
   const [exporting, setExporting] = useState(false);
 
   const exportCsv = async () => {
@@ -53,7 +52,6 @@ export function UsersPage() {
     <>
       <PageHeader
         title={t('users.title')}
-        subtitle={t('users.subtitle', { count: stats.data?.total ?? 0 })}
         actions={
           <>
             <Button

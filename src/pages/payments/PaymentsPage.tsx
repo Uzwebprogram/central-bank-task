@@ -107,7 +107,7 @@ export function PaymentsPage() {
 
   return (
     <>
-      <PageHeader title={t('payments.title')} subtitle={t('payments.subtitle')} />
+      <PageHeader title={t('payments.title')} />
       <div className={styles.kpis}>
         <KpiCard
           label={t('payments.total')}
@@ -115,6 +115,7 @@ export function PaymentsPage() {
           hint={s ? t('payments.totalHint', { count: s.total.count }) : ''}
           icon={Coins}
           loading={summary.isLoading}
+          compact
         />
         <KpiCard
           label={t('payments.success')}
@@ -123,6 +124,7 @@ export function PaymentsPage() {
           icon={CheckCircle2}
           tone="ok"
           loading={summary.isLoading}
+          compact
         />
         <KpiCard
           label={t('payments.pending')}
@@ -131,6 +133,7 @@ export function PaymentsPage() {
           icon={Clock3}
           tone="wt"
           loading={summary.isLoading}
+          compact
         />
         <KpiCard
           label={t('payments.cancelled')}
@@ -139,6 +142,7 @@ export function PaymentsPage() {
           icon={XCircle}
           tone="no"
           loading={summary.isLoading}
+          compact
         />
       </div>
       <Card flush fill>

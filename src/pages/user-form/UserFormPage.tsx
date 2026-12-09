@@ -24,13 +24,6 @@ export function UserFormPage() {
     <PageHeader
       back={{ label: t('nav.users'), onClick: goBack }}
       title={isEdit ? t('userForm.editTitle') : t('userForm.createTitle')}
-      subtitle={
-        isEdit
-          ? query.data
-            ? t('userForm.editSubtitle', { email: query.data.email })
-            : ' '
-          : t('userForm.createSubtitle')
-      }
       actions={actions}
     />
   );

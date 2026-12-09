@@ -126,7 +126,7 @@ export function ApiLogsPage() {
 
   return (
     <>
-      <PageHeader title={t('apiLogs.title')} subtitle={t('apiLogs.subtitle')} />
+      <PageHeader title={t('apiLogs.title')} />
       <Card flush fill>
         <div className={styles.bar}>
           <Segmented<'all' | 'writes'>

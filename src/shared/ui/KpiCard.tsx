@@ -11,6 +11,7 @@ interface KpiCardProps {
   icon?: LucideIcon;
   tone?: 'primary' | 'ok' | 'wt' | 'no' | 'violet';
   loading?: boolean;
+  compact?: boolean;
 }
 
 export function KpiCard({
@@ -20,7 +21,31 @@ export function KpiCard({
   icon: Icon,
   tone = 'primary',
   loading,
+  compact,
 }: KpiCardProps) {
+  if (compact) {
+    return (
+      <Card className={`${styles.kpi} ${styles.compact}`}>
+        {Icon && (
+          <span className={`${styles.icon} ${styles[tone]}`} aria-hidden>
+            <Icon size={17} />
+          </span>
+        )}
+        <div className={styles.body}>
+          <span className={styles.label}>{label}</span>
+          {loading ? (
+            <Skeleton.Input active size="small" style={{ width: 90 }} />
+          ) : (
+            <span className={styles.line}>
+              <span className={styles.value}>{value}</span>
+              {hint && <span className={styles.hint}>{hint}</span>}
+            </span>
+          )}
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card className={styles.kpi}>
       <div className={styles.top}>

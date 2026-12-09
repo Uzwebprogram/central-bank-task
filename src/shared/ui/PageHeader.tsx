@@ -4,24 +4,23 @@ import styles from './page-header.module.css';
 
 interface PageHeaderProps {
   title: ReactNode;
-  subtitle?: ReactNode;
   actions?: ReactNode;
   back?: { label: string; onClick: () => void };
 }
 
-export function PageHeader({ title, subtitle, actions, back }: PageHeaderProps) {
+export function PageHeader({ title, actions, back }: PageHeaderProps) {
+  const heading = <h1 className={styles.srOnly}>{title}</h1>;
+  if (!actions && !back) return heading;
+
   return (
     <div className={styles.header}>
-      <div>
-        {back && (
-          <button type="button" className={styles.back} onClick={back.onClick}>
-            <ChevronLeft size={14} aria-hidden />
-            {back.label}
-          </button>
-        )}
-        <h1 className={styles.title}>{title}</h1>
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-      </div>
+      {heading}
+      {back && (
+        <button type="button" className={styles.back} onClick={back.onClick}>
+          <ChevronLeft size={14} aria-hidden />
+          {back.label}
+        </button>
+      )}
       {actions && <div className={styles.actions}>{actions}</div>}
     </div>
   );
