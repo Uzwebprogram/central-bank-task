@@ -15,17 +15,22 @@ import {
   formatDate,
   formatMillions,
   formatMoney,
-  PAGE_SIZES,
   percent,
   useDebounce,
   usePagination,
+  useFitRows,
 } from '@/shared/lib';
 import { Card, KpiCard, PageHeader } from '@/shared/ui';
 import styles from './payments.module.css';
 
 export function PaymentsPage() {
   const { t } = useTranslation();
-  const { page, pageSize, onChange, reset } = usePagination();
+  const [fitRows, fit] = useFitRows({
+    body: '.ant-table-body',
+    row: '.ant-table-row',
+    rowHeight: 48,
+  });
+  const { page, pageSize, sizes, onChange, reset } = usePagination(fit);
   const [status, setStatus] = useState<PaymentStatus | 'all'>('all');
   const [method, setMethod] = useState<PaymentMethod | undefined>();
   const [search, setSearch] = useState('');
@@ -205,6 +210,7 @@ export function PaymentsPage() {
           dataSource={list.data?.items ?? []}
           loading={list.isLoading || (list.isFetching && list.isPlaceholderData)}
           locale={{ emptyText: t('payments.empty') }}
+          ref={fitRows}
           className="table-fill"
           scroll={{ x: 720, y: 'none' }}
           pagination={
@@ -214,7 +220,7 @@ export function PaymentsPage() {
                   pageSize,
                   total: list.data.meta.total,
                   showSizeChanger: { showSearch: false },
-                  pageSizeOptions: PAGE_SIZES,
+                  pageSizeOptions: sizes,
                   onChange,
                   showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                   style: { padding: '0 18px' },

@@ -2,7 +2,6 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { UserListParams, UserSortField, UserStatusFilter } from '@/entities/user';
 import { isRoleCode } from '@/shared/contracts';
-import { PAGE_SIZES } from '@/shared/lib';
 
 const SORT_FIELDS: UserSortField[] = ['name', 'email', 'createdAt', 'lastLoginAt'];
 
@@ -16,7 +15,7 @@ export interface UserFilters {
   order: 'asc' | 'desc';
 }
 
-export function useUserListParams() {
+export function useUserListParams(fit = 10) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters: UserFilters = useMemo(() => {
@@ -27,14 +26,14 @@ export function useUserListParams() {
     const sortBy = searchParams.get('sortBy') as UserSortField | null;
     return {
       page: Number.isInteger(page) && page > 0 ? page : 1,
-      pageSize: PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0]!,
+      pageSize: Number.isInteger(size) && size > 0 && size <= 100 ? size : fit,
       search: searchParams.get('q') ?? '',
       role: isRoleCode(role) ? role : undefined,
       status: status === 'active' || status === 'blocked' ? status : 'all',
       sortBy: sortBy && SORT_FIELDS.includes(sortBy) ? sortBy : 'createdAt',
       order: searchParams.get('order') === 'asc' ? 'asc' : 'desc',
     };
-  }, [searchParams]);
+  }, [searchParams, fit]);
 
   const update = useCallback(
     (patch: Partial<UserFilters>) => {
@@ -48,7 +47,7 @@ export function useUserListParams() {
             else next.set(key, value);
           };
           set('page', String(merged.page), '1');
-          set('size', String(merged.pageSize), String(PAGE_SIZES[0]));
+          set('size', String(merged.pageSize), String(fit));
           set('q', merged.search.trim());
           set('role', merged.role);
           set('status', merged.status, 'all');
@@ -59,7 +58,7 @@ export function useUserListParams() {
         { replace: true },
       );
     },
-    [filters, setSearchParams],
+    [filters, setSearchParams, fit],
   );
 
   const reset = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);

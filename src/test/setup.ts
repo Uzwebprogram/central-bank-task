@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { i18n } from '@/shared/i18n';
 import { resetMockDb } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
@@ -43,3 +43,8 @@ afterEach(() => {
 });
 
 afterAll(() => server.close());
+
+vi.mock('@/shared/lib/use-fit-rows', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/shared/lib/use-fit-rows')>();
+  return { ...actual, useFitRows: () => [() => undefined, 10] as const };
+});

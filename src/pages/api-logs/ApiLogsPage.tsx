@@ -7,7 +7,7 @@ import {
   type ApiLogMethod,
   type ApiLogStatus,
 } from '@/entities/api-log';
-import { formatDateTime, PAGE_SIZES, useDebounce, usePagination } from '@/shared/lib';
+import { formatDateTime, useDebounce, usePagination, useFitRows } from '@/shared/lib';
 import { Card, PageHeader, Pill, type PillTone } from '@/shared/ui';
 import styles from './api-logs.module.css';
 
@@ -37,7 +37,12 @@ function isEmpty(value: unknown) {
 
 export function ApiLogsPage() {
   const { t } = useTranslation();
-  const { page, pageSize, onChange, reset } = usePagination();
+  const [fitRows, fit] = useFitRows({
+    body: '.ant-table-body',
+    row: '.ant-table-row',
+    rowHeight: 48,
+  });
+  const { page, pageSize, sizes, onChange, reset } = usePagination(fit);
   const [writesOnly, setWritesOnly] = useState(false);
   const [method, setMethod] = useState<ApiLogMethod | undefined>();
   const [status, setStatus] = useState<ApiLogStatus | undefined>();
@@ -201,6 +206,7 @@ export function ApiLogsPage() {
           dataSource={list.data?.items ?? []}
           loading={list.isLoading || (list.isFetching && list.isPlaceholderData)}
           locale={{ emptyText: t('apiLogs.empty') }}
+          ref={fitRows}
           className="table-fill"
           scroll={{ x: 820, y: 'none' }}
           expandable={{ expandedRowRender: (row) => <LogDetails entry={row} /> }}
@@ -211,7 +217,7 @@ export function ApiLogsPage() {
                   pageSize,
                   total: list.data.meta.total,
                   showSizeChanger: { showSearch: false },
-                  pageSizeOptions: PAGE_SIZES,
+                  pageSizeOptions: sizes,
                   onChange,
                   showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                   style: { padding: '0 18px' },

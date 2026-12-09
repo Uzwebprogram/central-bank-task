@@ -9,7 +9,7 @@ import {
   type Report,
   type ReportType,
 } from '@/entities/report';
-import { formatDate, formatMillions, PAGE_SIZES, usePagination } from '@/shared/lib';
+import { formatDate, formatMillions, usePagination, useFitRows } from '@/shared/lib';
 import { Card, PageHeader, Pill } from '@/shared/ui';
 
 export function ReportsPage() {
@@ -17,7 +17,12 @@ export function ReportsPage() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [type, setType] = useState<ReportType | undefined>();
-  const { page, pageSize, onChange, reset } = usePagination();
+  const [fitRows, fit] = useFitRows({
+    body: '.ant-table-body',
+    row: '.ant-table-row',
+    rowHeight: 48,
+  });
+  const { page, pageSize, sizes, onChange, reset } = usePagination(fit);
   const summary = useReportSummary(year);
   const list = useReports({ page, limit: pageSize, type, year });
   const years = summary.data?.availableYears ?? [year];
@@ -127,6 +132,7 @@ export function ReportsPage() {
           dataSource={list.data?.items ?? []}
           loading={list.isLoading || (list.isFetching && list.isPlaceholderData)}
           locale={{ emptyText: t('reports.empty') }}
+          ref={fitRows}
           className="table-fill"
           scroll={{ x: 640, y: 'none' }}
           pagination={
@@ -136,7 +142,7 @@ export function ReportsPage() {
                   pageSize,
                   total: list.data.meta.total,
                   showSizeChanger: { showSearch: false },
-                  pageSizeOptions: PAGE_SIZES,
+                  pageSizeOptions: sizes,
                   onChange,
                   showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                   style: { padding: '0 18px' },

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuditLog, type AuditAction } from '@/entities/audit';
-import { formatDateTime, PAGE_SIZES, usePagination } from '@/shared/lib';
+import { formatDateTime, useFitRows, usePagination } from '@/shared/lib';
 import { Card, PageHeader } from '@/shared/ui';
 
 const KIND: Record<AuditAction, [string, string, LucideIcon]> = {
@@ -30,7 +30,8 @@ const KIND: Record<AuditAction, [string, string, LucideIcon]> = {
 
 export function AuditPage() {
   const { t } = useTranslation();
-  const { page, pageSize, onChange } = usePagination();
+  const [fitRows, fit] = useFitRows({ row: '[data-row]', rowHeight: 76, chrome: 260 });
+  const { page, pageSize, sizes, onChange } = usePagination(fit);
   const query = useAuditLog({ page, limit: pageSize });
   const items = query.data?.items ?? [];
 
@@ -38,7 +39,10 @@ export function AuditPage() {
     <>
       <PageHeader title={t('audit.title')} />
       <Card flush fill>
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+        <div
+          ref={fitRows}
+          style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}
+        >
           {query.isLoading ? (
             <div style={{ padding: 22 }}>
               <Skeleton active avatar paragraph={{ rows: 6 }} />
@@ -51,6 +55,7 @@ export function AuditPage() {
               return (
                 <div
                   key={entry.id}
+                  data-row
                   style={{
                     display: 'flex',
                     gap: 14,
@@ -110,7 +115,7 @@ export function AuditPage() {
               total={query.data.meta.total}
               onChange={onChange}
               showSizeChanger={{ showSearch: false }}
-              pageSizeOptions={PAGE_SIZES}
+              pageSizeOptions={sizes}
             />
           </div>
         )}

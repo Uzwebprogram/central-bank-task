@@ -9,7 +9,7 @@ import { RoleTag } from '@/entities/role';
 import { useSession } from '@/entities/session';
 import { UserAvatar, useUsers, type User, type UserSortField } from '@/entities/user';
 import { paths } from '@/shared/config';
-import { formatRelative, PAGE_SIZES } from '@/shared/lib';
+import { formatRelative, pageSizeOptions, useFitRows } from '@/shared/lib';
 import { Card, Pill, StateBlock } from '@/shared/ui';
 
 const SORTABLE: Partial<Record<string, UserSortField>> = {
@@ -21,7 +21,13 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user: me } = useSession();
-  const { filters, apiParams, update, reset, hasFilters } = useUserListParams();
+  const [fitRows, fit] = useFitRows({
+    body: '.ant-table-body',
+    row: '.ant-table-row',
+    rowHeight: 64,
+    chrome: 420,
+  });
+  const { filters, apiParams, update, reset, hasFilters } = useUserListParams(fit);
   const query = useUsers(apiParams);
   const items = query.data?.items ?? [];
   const meta = query.data?.meta;
@@ -182,6 +188,7 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
         loading={query.isLoading || (query.isFetching && query.isPlaceholderData)}
         onChange={handleChange}
         locale={{ emptyText: query.isLoading ? ' ' : empty }}
+        ref={fitRows}
         className="table-fill"
         scroll={{ x: 640, y: 'none' }}
         pagination={
@@ -191,7 +198,7 @@ export function UsersTable({ onCreate }: { onCreate: () => void }) {
                 pageSize: meta.limit,
                 total: meta.total,
                 showSizeChanger: { showSearch: false },
-                pageSizeOptions: PAGE_SIZES,
+                pageSizeOptions: pageSizeOptions(fit, meta.limit),
                 showTotal: (total, [from, to]) => t('common.shownOf', { from, to, total }),
                 style: { padding: '0 18px' },
               }

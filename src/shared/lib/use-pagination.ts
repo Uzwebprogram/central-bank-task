@@ -1,24 +1,26 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { pageSizeOptions } from './use-fit-rows';
 
-export const PAGE_SIZES: number[] = [10, 50, 100];
-
-export function usePagination(initialSize = 10) {
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(initialSize);
+export function usePagination(fit = 10) {
+  const [offset, setOffset] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const pageSize = picked ?? fit;
+  const page = Math.floor(offset / pageSize) + 1;
 
   const onChange = useCallback(
     (nextPage: number, nextSize: number) => {
       if (nextSize !== pageSize) {
-        setPageSize(nextSize);
-        setPage(1);
+        setPicked(nextSize === fit ? null : nextSize);
+        setOffset(0);
       } else {
-        setPage(nextPage);
+        setOffset((nextPage - 1) * pageSize);
       }
     },
-    [pageSize],
+    [pageSize, fit],
   );
 
-  const reset = useCallback(() => setPage(1), []);
+  const reset = useCallback(() => setOffset(0), []);
+  const sizes = useMemo(() => pageSizeOptions(fit, pageSize), [fit, pageSize]);
 
-  return { page, pageSize, onChange, reset };
+  return { page, pageSize, sizes, onChange, reset };
 }
